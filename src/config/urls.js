@@ -14,9 +14,11 @@ export default {
   getAllCampaignsOfABrandInfluencer: '/api/influencer/AllCampaignOfaBrand',
   getAllOffersOfACampaignInfluncer: '/api/influencer/GetAllOffersofACampaign',
   createCollabrationOfInfluencer: '/api/influencer/CreateCollaborationRequest',
+  
   LatestBrand:'/api/influencer/GetLatestBrand',
   HottestCamp:'/api/influencer/GetAllHottestCampaign',
   fastFavourite:'/api/influencer/GetAllFastFavoriteCampaign',
+
   mesageListOfInluencer:'/api/influencer/GetAllContactOfInfluencer',
   influencerOfferDetail:'/api/influencer/GetAOfferDetail',
   influencerNotification:'/api/influencer/GetInfluencerNotification',
