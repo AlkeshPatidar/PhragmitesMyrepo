@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
         width: '100%',
         height: verticalScale(40),
         borderRadius: moderateScale(100),
-        backgroundColor: color.App_Primary_color,
+        backgroundColor: color.darkBlue,
         justifyContent: 'center',
         alignItems: 'center',
         // paddingHorizontal: 20,

@@ -5,15 +5,17 @@ import { NavigationContainer } from '@react-navigation/native'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { moderateScale, scale, verticalScale } from 'react-native-size-matters'
 import CustomText from '../../components/TextComponent'
-import color, { App_Primary_color } from '../../common/Colors/colors'
+import color, { App_Primary_color, darkBlue } from '../../common/Colors/colors'
 import { FONTS_FAMILY } from '../../assets/Fonts'
 import IMG from '../../assets/Images'
 
 import { useSelector } from 'react-redux'
-import HomeScreen from '../../screens/Home/Home'
-import Category from '../../screens/Category/Category'
-import Favourite from '../../screens/Favourites/Favourites'
-import ProfilePage from '../../screens/Profile/Profile'
+import EmployeeHomeScreen from '../../screens/Employee/Home/EmployeeHome'
+import EmployeeAttendanceScreen from '../../screens/Employee/Attendance/EmployeeAttendance'
+import EmployeeTaskAssigned from '../../screens/Employee/EmployeeTaskAssigned/EmployeeTaskAssigned'
+import ReportsScreen from '../../screens/Employee/EmployeeReport/EmployeeReport'
+import ProfileScreen from '../../screens/Profile/Profile'
+
 
 const Tab = createBottomTabNavigator()
 
@@ -63,7 +65,7 @@ function TabNavigation() {
       }}>
       <Tab.Screen
         name='Home'
-        component={HomeScreen}
+        component={EmployeeHomeScreen}
         options={{
           tabBarLabel: () => <></>,
           tabBarIcon: ({ focused }) =>
@@ -74,42 +76,38 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.activeHome}
+                  source={IMG.TabHome}
                   style={{
-                    height: 56,
-                    width: 56,
-                    bottom:30
-                    // tintColor: App_Primary_color,
+                    height: 25,
+                    width: 25,
+
+                    // bottom:30
+                    tintColor: darkBlue,
 
                   }}
                 />
-               
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
+
+
               </View>
             ) : (
               <View>
                 <Image
-                  source={IMG.deActiveHome}
+                  source={IMG.TabHome}
                   style={{
                     height: 25,
                     width: 25,
                     tintColor: isDarkMode ? 'white' : '#6B7280',
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: isDarkMode ? 'white' : '#6B7280',
-                    fontSize: 12,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Home
-                </CustomText>
+
               </View>
             ),
         }}
       />
       <Tab.Screen
-        name='Fav'
-        component={Category}
+        name='attance'
+        component={EmployeeAttendanceScreen}
         options={{
           tabBarLabel: () => <></>,
           tabBarIcon: ({ focused }) =>
@@ -120,14 +118,18 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.activeCategroy}
+                  source={IMG.TabAttendance}
                   style={{
-                    height: 56,
-                    width: 56,
-                    bottom:30
+                    height: 25,
+                    width: 25,
+                    // borderBottomWidth:1
+                    // bottom:30
+                    // tintColor: darkBlue,
+
                   }}
                 />
-             
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
+
               </View>
             ) : (
               <View
@@ -136,29 +138,70 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.deActiveCategory}
+                  source={IMG.TabAttendance}
+                  style={{
+                    height: 25,
+                    width: 25,
+                    // tintColor: darkBlue,
+                  }}
+                />
+
+
+              </View>
+            ),
+        }}
+      />
+      <Tab.Screen
+        name='Task'
+        component={EmployeeTaskAssigned}
+        options={{
+          tabBarLabel: () => <></>,
+          tabBarIcon: ({ focused }) =>
+            focused ? (
+              <View
+                style={{
+                  alignItems: 'center',
+                  gap: 8,
+                }}>
+                <Image
+                  source={IMG.TabTask}
+                  style={{
+                    height: 25,
+                    width: 25,
+                    borderBottomWidth: 1
+                    // bottom:30
+                    // tintColor: da,
+
+                  }}
+                />
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
+
+              </View>
+            ) : (
+              <View
+                style={{
+                  alignItems: 'center',
+                  gap: 8,
+                }}>
+                <Image
+                  source={IMG.TabTask}
                   style={{
                     height: 25,
                     width: 25,
                     tintColor: '#6B7280',
+
+                    // tintColor: isDarkMode ? 'white' : '#6B7280'
                   }}
                 />
 
-                <CustomText
-                  style={{
-                    color: isDarkMode ? 'white' : '#6B7280',
-                    fontSize: 12,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Categroy
-                </CustomText>
               </View>
             ),
         }}
       />
+
       <Tab.Screen
-        name='Message'
-        component={Favourite}
+        name='Report'
+        component={ReportsScreen}
         options={{
           tabBarLabel: () => <></>,
           tabBarIcon: ({ focused }) =>
@@ -167,16 +210,19 @@ function TabNavigation() {
                 style={{
                   alignItems: 'center',
                   gap: 8,
+
                 }}>
                 <Image
-                  source={IMG.activeFav}
+                  source={IMG.TabReport}
                   style={{
-                     height: 56,
-                    width: 56,
-                    bottom:30
+                    height: 25,
+                    width: 25,
+
+                    tintColor: darkBlue,
+                    // bottom:30
                   }}
                 />
-              
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
               </View>
             ) : (
               <View
@@ -185,21 +231,15 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.deActiveFav}
+                  source={IMG.TabReport}
                   style={{
                     height: 25,
                     width: 25,
                     // tintColor: isDarkMode ? 'white' : '#6B7280'
+
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: isDarkMode ? 'white' : '#6B7280',
-                    fontSize: 12,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Favourite
-                </CustomText>
+
               </View>
             ),
         }}
@@ -207,7 +247,7 @@ function TabNavigation() {
 
       <Tab.Screen
         name='Profile'
-        component={ProfilePage}
+        component={ProfileScreen}
         options={{
           tabBarLabel: () => <></>,
           tabBarIcon: ({ focused }) =>
@@ -218,14 +258,17 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.activeProfile}
+                  source={IMG.TabLast}
                   style={{
-                     height: 56,
-                    width: 56,
-                    bottom:30
+                    height: 25,
+                    width: 25,
+
+                    tintColor: darkBlue,
+                    // bottom:30
                   }}
                 />
-             
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
+
               </View>
             ) : (
               <View
@@ -234,21 +277,14 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.deActiveProfile}
+                  source={IMG.TabLast}
                   style={{
                     height: 25,
                     width: 25,
                     // tintColor: isDarkMode ? 'white' : '#6B7280'
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: isDarkMode ? 'white' : '#6B7280',
-                    fontSize: 12,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  More
-                </CustomText>
+
               </View>
             ),
         }}

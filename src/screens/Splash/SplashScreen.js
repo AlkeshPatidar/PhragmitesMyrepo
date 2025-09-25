@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   View,
   Text,
@@ -10,26 +10,28 @@ import {
   StatusBar,
   ImageBackground,
 } from 'react-native'
-import IMG, {Logo} from '../../assets/Images'
-import {App_Primary_color} from '../../common/Colors/colors'
-import {apiGet, getItem} from '../../utils/Apis'
-import {useLoginCheck} from '../../utils/Context'
+import { App_Primary_color, darkBlue, white } from '../../common/Colors/colors'
+import { apiGet, getItem } from '../../utils/Apis'
+import { useLoginCheck } from '../../utils/Context'
 import urls from '../../config/urls'
-import {useDispatch} from 'react-redux'
-import {setUser} from '../../redux/reducer/user'
+import { useDispatch } from 'react-redux'
+import { setUser } from '../../redux/reducer/user'
 import { initializeTheme } from "../../redux/actions/themeActions";
+import IMG from '../../assets/Images'
+import CustomText from '../../components/TextComponent'
+import { FONTS_FAMILY } from '../../assets/Fonts'
 
 
-const {width} = Dimensions.get('window')
+const { width } = Dimensions.get('window')
 
-const SplashScreen = ({navigation}) => {
-  const {loggedInby, setloggedInby} = useLoginCheck()
+const SplashScreen = ({ navigation }) => {
+  const { loggedInby, setloggedInby } = useLoginCheck()
   const [loading, setLoading] = useState(false)
   const dispatch = useDispatch()
 
   useEffect(() => {
     // roleCheck()
-        initializeTheme();
+    // initializeTheme();
 
     setTimeout(()=>{
       navigation.navigate('Onboarding')
@@ -71,9 +73,26 @@ const SplashScreen = ({navigation}) => {
   }
 
   return (
-    <ImageBackground source={IMG.SplashScreen}style={{flex:1}}>
-
-    </ImageBackground>
+    <View style={styles.container}>
+      <StatusBar backgroundColor={white} translucent={false} barStyle={'dark-content'} />
+      <View style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10
+      }}>
+        <Image source={IMG.Logo}
+          style={{
+            height: 70,
+            width: 70
+          }}
+        />
+        <CustomText style={{
+          color: darkBlue,
+          fontFamily: FONTS_FAMILY.Poppins_Medium,
+          fontSize: 20
+        }}>PHRAGMITES</CustomText>
+      </View>
+    </View>
   )
 }
 
@@ -82,6 +101,8 @@ export default SplashScreen
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: white,
+    justifyContent: 'center'
 
   },
   topSection: {
