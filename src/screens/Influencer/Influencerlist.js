@@ -1,333 +1,4 @@
-// import React, {useEffect, useState} from 'react'
-// import {
-//   View,
-//   Text,
-//   ScrollView,
-//   TouchableOpacity,
-//   Image,
-//   StyleSheet,
-//   SafeAreaView,
-//   StatusBar,
-// } from 'react-native'
-// import Icon from 'react-native-vector-icons/Ionicons'
-// import {FONTS_FAMILY} from '../../assets/Fonts'
-// import color, {App_Primary_color} from '../../common/Colors/colors'
-// import CustomText from '../../components/TextComponent'
-// import useLoader from '../../utils/LoaderHook'
-// import {apiGet} from '../../utils/Apis'
-// import urls from '../../config/urls'
 
-// const InfluencersScreen = ({navigation}) => {
-//   const [allInfluencers, setAllInfluencers] = useState([])
-//   const [activeTab, setActiveTab] = useState('All')
-//   const {showLoader, hideLoader} = useLoader()
-
-//   useEffect(() => {
-//     getAllInfluencers()
-//   }, [])
-
-//   const getAllInfluencers = async () => {
-//     try {
-//       showLoader()
-//       const res = await apiGet('/api/brand/GetCollaborationAttendanceList')
-
-//       setAllInfluencers(res?.data)
-//       hideLoader()
-//     } catch (error) {
-//       console.log('Error')
-//       hideLoader()
-//     }
-//   }
-
-//   const tabs = ['All', 'Active', 'Completed']
-
-//   const TabButton = ({title, isActive, onPress}) => (
-//     <TouchableOpacity
-//       style={[styles.tabButton, isActive && styles.activeTabButton]}
-//       onPress={onPress}>
-//       <Text style={[styles.tabText, isActive && styles.activeTabText]}>
-//         {title}
-//       </Text>
-//     </TouchableOpacity>
-//   )
-
-//   const FilterDropdown = ({title}) => (
-//     <TouchableOpacity style={styles.filterDropdown}>
-//       <Text style={styles.filterText}>{title}</Text>
-//       <Icon name="chevron-down" size={16} color="#333" />
-//     </TouchableOpacity>
-//   )
-
-//   const InfluencerCard = ({item}) => (
-//     <TouchableOpacity style={styles.influencerCard}>
-//       <View style={styles.imageContainer}>
-//         <Image
-//           source={{
-//             uri: item.Image
-//               ? item.Image
-//               : 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300&h=300&fit=crop&crop=face',
-//           }}
-//           style={styles.profileImage}
-//         />
-//       </View>
-
-//       <View style={styles.cardContent}>
-//         <Text style={styles.influencerName} numberOfLines={1}>
-//           {item.FirstName}
-//           {item?.LastName}
-//         </Text>
-//         <Text style={styles.influencerCategory} numberOfLines={2}>
-//           {item.NicheInput}
-//         </Text>
-//         <View
-//           style={{
-//             backgroundColor: '#00CD52',
-//             padding: 4,
-//             borderRadius: 19,
-//             paddingHorizontal: 10,
-//             alignItems: 'center',
-//             justifyContent: 'center',
-//           }}>
-//           <CustomText
-//             style={{
-//               fontFamily: FONTS_FAMILY.Poppins_Regular,
-//               color: 'white',
-//               fontSize: 10
-//             }}>
-//             ACTIVE
-//           </CustomText>
-//         </View>
-//       </View>
-//     </TouchableOpacity>
-//   )
-
-//   return (
-//     <View style={styles.container}>
-//       {/* Header */}
-//       <View style={styles.header}>
-//         <TouchableOpacity
-//           style={styles.backButton}
-//           onPress={() => navigation.goBack()}>
-//           <Icon name='chevron-back' size={24} color='#fff' />
-//         </TouchableOpacity>
-//         <Text style={styles.headerTitle}>Influencers</Text>
-//       </View>
-
-//       {/* Tabs Section */}
-//       <View style={styles.tabsContainer}>
-//         <ScrollView 
-//           horizontal 
-//           showsHorizontalScrollIndicator={false}
-//           contentContainerStyle={styles.tabsScrollContainer}>
-//           {tabs.map((tab) => (
-//             <TabButton
-//               key={tab}
-//               title={tab}
-//               isActive={activeTab === tab}
-//               onPress={() => setActiveTab(tab)}
-//             />
-//           ))}
-//         </ScrollView>
-//       </View>
-
-//       {/* Filters Section */}
-//       <View style={styles.filtersContainer}>
-//         <FilterDropdown title="Date" />
-//         <FilterDropdown title="Campaign" />
-//       </View>
-
-//       {/* Influencers Grid */}
-//       <ScrollView
-//         style={styles.contentContainer}
-//         showsVerticalScrollIndicator={false}>
-//         <View style={styles.gridContainer}>
-//           {allInfluencers.map(item => (
-//             <View key={item.id} style={styles.gridItem}>
-//               <InfluencerCard item={item} />
-//             </View>
-//           ))}
-//         </View>
-//       </ScrollView>
-//     </View>
-//   )
-// }
-
-// const styles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     backgroundColor: '#f5f5f5',
-//   },
-//   header: {
-//     backgroundColor: App_Primary_color,
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     paddingHorizontal: 16,
-//     paddingVertical: 18,
-//     paddingTop: 40,
-//     gap: 90,
-//   },
-//   backButton: {
-//     marginRight: 12,
-//   },
-//   headerTitle: {
-//     color: '#fff',
-//     fontSize: 18,
-//     fontWeight: '600',
-//     fontFamily: FONTS_FAMILY.Poppins_Regular,
-//   },
-//   // Tabs Styles
-//   tabsContainer: {
-//     backgroundColor: App_Primary_color,
-//     paddingHorizontal: 16,
-//     paddingBottom: 16,
-//   },
-//   tabsScrollContainer: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//   },
-//   tabButton: {
-//     paddingHorizontal: 16,
-//     paddingVertical: 8,
-//     borderRadius: 6,
-//     marginRight: 12,
-//     backgroundColor: 'rgba(255, 255, 255, 0.2)',
-//   },
-//   activeTabButton: {
-//     backgroundColor: '#fff',
-//   },
-//   tabText: {
-//     color: '#fff',
-//     fontSize: 14,
-//     fontWeight: '500',
-//     fontFamily: FONTS_FAMILY.Poppins_Regular,
-//   },
-//   activeTabText: {
-//     color: 'black',
-//   },
-//   // Filters Styles
-//   filtersContainer: {
-//     // backgroundColor: '#fff',
-//     flexDirection: 'row',
-//     paddingHorizontal: 16,
-//     paddingVertical: 12,
-//     // borderBottomWidth: 1,
-//     borderBottomColor: '#e0e0e0',
-//   },
-//   filterDropdown: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     paddingVertical: 8,
-//     paddingHorizontal: 12,
-//     marginRight: 16,
-//     backgroundColor: '#f8f8f8',
-//     borderRadius: 6,
-//     borderWidth: 1,
-//     borderColor: '#e0e0e0',
-//   },
-//   filterText: {
-//     fontSize: 14,
-//     color: '#333',
-//     marginRight: 8,
-//     fontFamily: FONTS_FAMILY.Poppins_Regular,
-//   },
-//   contentContainer: {
-//     flex: 1,
-//     paddingHorizontal: 16,
-//     paddingTop: 16,
-//   },
-//   gridContainer: {
-//     flexDirection: 'row',
-//     flexWrap: 'wrap',
-//     justifyContent: 'space-between',
-//     paddingBottom: 20,
-//   },
-//   gridItem: {
-//     width: '48%',
-//     marginBottom: 16,
-//   },
-//   influencerCard: {
-//     backgroundColor: 'white',
-//     borderRadius: 7,
-//     padding: 16,
-//     alignItems: 'center',
-//     shadowColor: '#000',
-//     shadowOffset: {width: 0, height: 2},
-//     shadowOpacity: 0.1,
-//     shadowRadius: 4,
-//     elevation: 1,
-//         shadowOpacity: 0.12,
-//     shadowRadius: 8,
-//     elevation: 6,
-//     borderWidth: 0.5,
-//     borderColor: 'rgba(0,0,0,0.05)',
-//     marginBottom:5
-//   },
-//   imageContainer: {
-//     position: 'relative',
-//     marginBottom: 12,
-//   },
-//   profileImage: {
-//     width: 70,
-//     height: 70,
-//     borderRadius: 35,
-//   },
-//   verifiedBadge: {
-//     position: 'absolute',
-//     bottom: 0,
-//     right: 0,
-//     backgroundColor: '#4CAF50',
-//     width: 20,
-//     height: 20,
-//     borderRadius: 10,
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     borderWidth: 2,
-//     borderColor: 'white',
-//   },
-//   cardContent: {
-//     alignItems: 'center',
-//     width: '100%',
-//   },
-//   influencerName: {
-//     fontSize: 16,
-//     fontWeight: '600',
-//     color: '#333',
-//     marginBottom: 4,
-//     textAlign: 'center',
-//     fontFamily: FONTS_FAMILY.Poppins_Regular,
-//   },
-//   influencerCategory: {
-//     fontSize: 12,
-//     color: '#666',
-//     marginBottom: 8,
-//     textAlign: 'center',
-//     fontFamily: FONTS_FAMILY.Poppins_Regular,
-//   },
-//   ratingContainer: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     width: '100%',
-//   },
-//   starsContainer: {
-//     flexDirection: 'row',
-//     marginRight: 4,
-//   },
-//   ratingText: {
-//     fontSize: 12,
-//     color: '#333',
-//     fontWeight: '600',
-//     marginRight: 2,
-//     fontFamily: FONTS_FAMILY.Poppins_Regular,
-//   },
-//   reviewsText: {
-//     fontSize: 12,
-//     color: '#666',
-//     fontFamily: FONTS_FAMILY.Poppins_Regular,
-//   },
-// })
-
-// export default InfluencersScreen
 
 import React, { useEffect, useState } from 'react'
 import {
@@ -341,15 +12,21 @@ import {
   StatusBar,
   Modal,
   FlatList,
+  Alert,
 } from 'react-native'
 import Icon from 'react-native-vector-icons/Ionicons'
 import { FONTS_FAMILY } from '../../assets/Fonts'
 import color, { App_Primary_color, darkMode25 } from '../../common/Colors/colors'
 import CustomText from '../../components/TextComponent'
 import useLoader from '../../utils/LoaderHook'
-import { apiGet, getItem } from '../../utils/Apis'
+import { apiGet, apiPost, getItem } from '../../utils/Apis'
 import urls from '../../config/urls'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
+import LinearGradient from 'react-native-linear-gradient'
+import { InfluencerCardShimmer } from '../../components/ShimmerLoader/InfluencerPageShimmer'
+import { ToastMsg } from '../../utils/helperFunctions'
+import { useLoginCheck } from '../../utils/Context'
+import { setUser } from '../../redux/reducer/user'
 
 const InfluencersScreen = ({ navigation }) => {
   const [allInfluencers, setAllInfluencers] = useState([])
@@ -357,34 +34,45 @@ const InfluencersScreen = ({ navigation }) => {
   const [campaigns, setCampaigns] = useState([])
   const [selectedCampaign, setSelectedCampaign] = useState(null)
   const [showCampaignDropdown, setShowCampaignDropdown] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [blockingInfluencer, setBlockingInfluencer] = useState(null)
   const { showLoader, hideLoader } = useLoader()
 
   const { isDarkMode } = useSelector(state => state.theme)
+  const dispatch = useDispatch()
+  const { loggedInby } = useLoginCheck()
 
+  let selector = useSelector(state => state?.user?.userData)
+  if (Object.keys(selector).length != 0) {
+    selector = JSON.parse(selector)
+  }
 
-  // Authorization token - you should replace this with your actual token management
-  // const authToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ODA3Yzk2NDI0MTFlNzViYjQ2NzFkMCIsImlhdCI6MTc1MzI1MTA5MH0.qMzCWcwdeXR97j-SUPzWdgwl65AXuic0-CIoEu9SleM'
+  console.log(selector, 'SELECTOR DATA WITH BLOCKED INFLUENCERS')
 
   useEffect(() => {
-    getAllInfluencers()
-    getAllCampaigns() // Fetch all campaigns by default
+    initializeData()
   }, [])
 
   useEffect(() => {
-    // Refetch influencers when tab or campaign changes
     getAllInfluencers()
   }, [activeTab, selectedCampaign])
+
+  const initializeData = async () => {
+    setIsLoading(true)
+    await Promise.all([getAllInfluencers(), getAllCampaigns()])
+  }
 
   const getAllInfluencers = async () => {
     const authToken = await getItem('token')
     try {
-      showLoader()
+      setIsLoading(true)
       let apiUrl = '/api/brand/GetCollaborationAttendanceList'
 
-      // If a specific campaign is selected, use the filter API
       if (selectedCampaign && selectedCampaign.id !== 'all') {
         apiUrl = `/api/brand/GetCollaborationAttendanceListFilter?campaignId=${selectedCampaign.id}`
       }
+
+      console.log('Fetching influencers from:', apiUrl)
 
       const res = await apiGet(apiUrl, {
         headers: {
@@ -392,11 +80,12 @@ const InfluencersScreen = ({ navigation }) => {
         }
       })
 
+      console.log('Influencers response:', res?.data)
       setAllInfluencers(res?.data || [])
-      hideLoader()
+      setIsLoading(false)
     } catch (error) {
       console.log('Error fetching influencers:', error)
-      hideLoader()
+      setIsLoading(false)
     }
   }
 
@@ -410,7 +99,6 @@ const InfluencersScreen = ({ navigation }) => {
         }
       })
 
-      // Add "All" option at the beginning
       const allCampaigns = [
         { id: 'all', Title: 'All Campaigns' },
         ...(res?.data || [])
@@ -461,11 +149,76 @@ const InfluencersScreen = ({ navigation }) => {
     }
   }
 
+  const getUserProfile = async () => {
+    try {
+      const url = loggedInby === 'Influencers'
+        ? urls.getInfluencerProfile
+        : urls.getBrandProfile
+
+      const response = await apiGet(url)
+      if (response?.data) {
+        dispatch(setUser(JSON.stringify(response.data)))
+        console.log('Profile updated successfully', response.data)
+        return response.data
+      }
+    } catch (error) {
+      console.error('Error fetching user profile:', error)
+    }
+  }
+
+  const handleBlockUnblock = async (influencerId, isBlocked) => {
+    const authToken = await getItem('token')
+    setBlockingInfluencer(influencerId)
+
+    try {
+      const endpoint = isBlocked
+        ? `/api/brand/UnblockInfluencer/${influencerId}`
+        : `/api/brand/BlockInfluencer/${influencerId}`
+
+      console.log(`${isBlocked ? 'Unblocking' : 'Blocking'} influencer:`, influencerId)
+      console.log('Endpoint:', endpoint)
+
+      const res = await apiPost(endpoint, {}, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      })
+
+      console.log('Block/Unblock Response:', res)
+
+      // Check if response is successful
+      if (res?.data || res?.status === 200 || res?.success) {
+        // Force refresh user profile to get updated BlockedInfluncer array
+        const updatedProfile = await getUserProfile()
+
+        // Small delay to ensure Redux state updates
+        await new Promise(resolve => setTimeout(resolve, 300))
+
+        console.log('Updated BlockedInfluncer list:', updatedProfile?.BlockedInfluncer)
+
+        ToastMsg(
+          `Influencer ${isBlocked ? 'unblocked' : 'blocked'} successfully`
+        )
+      } else {
+        throw new Error('API response unsuccessful')
+      }
+    } catch (error) {
+      console.log('Error blocking/unblocking influencer:', error)
+      console.log('Error details:', error?.response || error?.message)
+
+      ToastMsg(
+        `Failed to ${isBlocked ? 'unblock' : 'block'} influencer`
+      )
+    } finally {
+      setBlockingInfluencer(null)
+    }
+  }
+
   const handleTabChange = (tab) => {
     setActiveTab(tab)
-    setSelectedCampaign(null) // Reset campaign selection when tab changes
+    setSelectedCampaign(null)
+    setIsLoading(true)
 
-    // Fetch campaigns based on active tab
     switch (tab) {
       case 'Active':
         getActiveCampaigns()
@@ -483,6 +236,7 @@ const InfluencersScreen = ({ navigation }) => {
   const handleCampaignSelect = (campaign) => {
     setSelectedCampaign(campaign)
     setShowCampaignDropdown(false)
+    setIsLoading(true)
   }
 
   const tabs = ['All', 'Active', 'Completed']
@@ -500,7 +254,7 @@ const InfluencersScreen = ({ navigation }) => {
   const FilterDropdown = ({ title, onPress, showArrow = true }) => (
     <TouchableOpacity style={styles.filterDropdown} onPress={onPress}>
       <Text style={styles.filterText}>{title}</Text>
-      {showArrow && <Icon name="chevron-down" size={16} color={isDarkMode?'white': "#333"} />}
+      {showArrow && <Icon name="chevron-down" size={16} color={isDarkMode ? 'white' : "#333"} />}
     </TouchableOpacity>
   )
 
@@ -525,8 +279,6 @@ const InfluencersScreen = ({ navigation }) => {
                   selectedCampaign?.id === item.id && styles.selectedDropdownItem
                 ]}
                 onPress={() => handleCampaignSelect(item)}>
-                  {console.log(item,'++++++++++=')
-                  }
                 <Text style={[
                   styles.dropdownItemText,
                   selectedCampaign?.id === item.id && styles.selectedDropdownItemText
@@ -546,578 +298,384 @@ const InfluencersScreen = ({ navigation }) => {
     </Modal>
   )
 
-  const InfluencerCard = ({ item }) => (
-    <TouchableOpacity style={styles.influencerCard}>
-      <View style={styles.imageContainer}>
-        <Image
-          source={{
-            uri: item.Image
-              ? item.Image
-              : 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300&h=300&fit=crop&crop=face',
-          }}
-          style={styles.profileImage}
-        />
-      </View>
+  const InfluencerCard = ({ item }) => {
+    const influencerId = item._id
 
-      <View style={styles.cardContent}>
-        <Text style={styles.influencerName} numberOfLines={1}>
-          {item.FirstName} {item?.LastName}
-        </Text>
-        <Text style={styles.influencerCategory} numberOfLines={2}>
-          {item.NicheInput}
-        </Text>
-        <View style={styles.statusBadge}>
-          <CustomText style={styles.statusText}>
-            ACTIVE
-          </CustomText>
+    // Get fresh selector data directly from Redux
+    const currentSelector = useSelector(state => {
+      let data = state?.user?.userData
+      if (data && Object.keys(data).length !== 0) {
+        try {
+          return JSON.parse(data)
+        } catch (e) {
+          console.log('Error parsing userData:', e)
+          return {}
+        }
+      }
+      return {}
+    })
+
+    // Check if influencer is blocked
+    const isBlocked = currentSelector?.BlockedInfluncer?.includes(influencerId)
+    const isProcessing = blockingInfluencer === influencerId
+
+    console.log('Influencer ID:', influencerId)
+    console.log('Is Blocked:', isBlocked)
+    console.log('Blocked List:', currentSelector?.BlockedInfluncer)
+
+    return (
+      <TouchableOpacity style={styles.influencerCard}>
+        <View style={styles.imageContainer}>
+          <Image
+            source={{
+              uri: item.Image
+                ? item.Image
+                : 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300&h=300&fit=crop&crop=face',
+            }}
+            style={[
+              styles.profileImage,
+              isBlocked && styles.blockedProfileImage
+            ]}
+          />
+          {isBlocked && (
+            <View style={styles.blockedOverlay}>
+              <Icon name="lock-closed" size={24} color="white" />
+            </View>
+          )}
         </View>
-      </View>
-    </TouchableOpacity>
-  )
 
+        <View style={styles.cardContent}>
+          <Text style={styles.influencerName} numberOfLines={1}>
+            {item.FirstName} {item?.LastName}
+          </Text>
+          <Text style={styles.influencerCategory} numberOfLines={2}>
+            {item.NicheInput || 'No niche specified'}
+          </Text>
+
+          <TouchableOpacity
+            style={[
+              styles.blockButton,
+              isBlocked && styles.unblockButton,
+              isProcessing && styles.blockButtonDisabled
+            ]}
+            onPress={() => handleBlockUnblock(influencerId, isBlocked)}
+            disabled={isProcessing}
+          >
+            <Icon
+              name={isBlocked ? "lock-open-outline" : "lock-closed-outline"}
+              size={12}
+              color="white"
+              style={styles.blockIcon}
+            />
+            <CustomText style={styles.blockButtonText}>
+              {isProcessing ? 'Processing...' : (isBlocked ? 'UNBLOCK' : 'BLOCK')}
+            </CustomText>
+          </TouchableOpacity>
+        </View>
+      </TouchableOpacity>
+    )
+  }
 
   const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: isDarkMode ? darkMode25 : '#f5f5f5',
-  },
-  header: {
-    backgroundColor: App_Primary_color,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 18,
-    paddingTop: 40,
-    gap: 90,
-  },
-  backButton: {
-    marginRight: 12,
-  },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  // Tabs Styles
-  tabsContainer: {
-    backgroundColor: App_Primary_color,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  tabsScrollContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  tabButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 6,
-    marginRight: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  activeTabButton: {
-    backgroundColor: '#fff',
-  },
-  tabText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  activeTabText: {
-    color: 'black',
-  },
-  // Filters Styles
-  filtersContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomColor: isDarkMode ? '#555' : '#e0e0e0',
-  },
-  filterDropdown: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    marginRight: 16,
-    backgroundColor: isDarkMode ? '#555' : '#f8f8f8',
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: isDarkMode ? '#666' : '#e0e0e0',
-    minWidth: 100,
-  },
-  filterText: {
-    fontSize: 13,
-    color: isDarkMode ? 'white' : '#333',
-    marginRight: 8,
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-    // flex: 1,
-  },
-  // Modal Styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  dropdownContainer: {
-    backgroundColor: isDarkMode ? '#333' : 'white',
-    borderRadius: 8,
-    margin: 20,
-    maxHeight: 300,
-    minWidth: 250,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  dropdownItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: isDarkMode ? '#333' : '#f0f0f0',
-  },
-  selectedDropdownItem: {
-    backgroundColor: isDarkMode ? '#333' : '#f0f8ff',
-  },
-  dropdownItemText: {
-    fontSize: 14,
-    color: isDarkMode ? 'white' : '#333',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-    flex: 1,
-  },
-  selectedDropdownItemText: {
-    color: App_Primary_color,
-    fontWeight: '600',
-  },
-  contentContainer: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    backgroundColor: isDarkMode ? darkMode25 : '#f5f5f5',
-  },
-  gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    paddingBottom: 20,
-  },
-  gridItem: {
-    width: '48%',
-    marginBottom: 16,
-  },
-  influencerCard: {
-    backgroundColor: isDarkMode ? '#333' : 'white',
-    borderRadius: 7,
-    padding: 16,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 1,
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 6,
-    borderWidth: 0.5,
-    borderColor: isDarkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
-    marginBottom: 5
-  },
-  imageContainer: {
-    position: 'relative',
-    marginBottom: 12,
-  },
-  profileImage: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-  },
-  verifiedBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    backgroundColor: '#4CAF50',
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: isDarkMode ? '#333' : 'white',
-  },
-  cardContent: {
-    alignItems: 'center',
-    width: '100%',
-  },
-  influencerName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: isDarkMode ? 'white' : '#333',
-    marginBottom: 4,
-    textAlign: 'center',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  influencerCategory: {
-    fontSize: 12,
-    color: isDarkMode ? '#bbb' : '#666',
-    marginBottom: 8,
-    textAlign: 'center',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  statusBadge: {
-    backgroundColor: '#00CD52',
-    padding: 4,
-    borderRadius: 19,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statusText: {
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-    color: 'white',
-    fontSize: 10
-  },
-  ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  starsContainer: {
-    flexDirection: 'row',
-    marginRight: 4,
-  },
-  ratingText: {
-    fontSize: 12,
-    color: isDarkMode ? 'white' : '#333',
-    fontWeight: '600',
-    marginRight: 2,
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  reviewsText: {
-    fontSize: 12,
-    color: isDarkMode ? '#bbb' : '#666',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 50,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: isDarkMode ? '#bbb' : '#666',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-});
+    container: {
+      flex: 1,
+      backgroundColor: isDarkMode ? darkMode25 : '#f5f5f5',
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 18,
+      paddingTop: 40,
+      gap: 90,
+    },
+    backButton: {
+      marginRight: 12,
+    },
+    headerTitle: {
+      color: '#fff',
+      fontSize: 18,
+      fontWeight: '600',
+      fontFamily: FONTS_FAMILY.Poppins_Regular,
+    },
+    tabsContainer: {
+      paddingHorizontal: 16,
+      paddingBottom: 16,
+    },
+    tabsScrollContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    tabButton: {
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 6,
+      marginRight: 12,
+      backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    },
+    activeTabButton: {
+      backgroundColor: '#fff',
+    },
+    tabText: {
+      color: '#fff',
+      fontSize: 14,
+      fontWeight: '500',
+      fontFamily: FONTS_FAMILY.Poppins_Regular,
+    },
+    activeTabText: {
+      color: 'black',
+    },
+    filtersContainer: {
+      flexDirection: 'row',
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderBottomColor: isDarkMode ? '#555' : '#e0e0e0',
+    },
+    filterDropdown: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 8,
+      paddingHorizontal: 12,
+      marginRight: 16,
+      backgroundColor: isDarkMode ? '#555' : '#f8f8f8',
+      borderRadius: 6,
+      borderWidth: 1,
+      borderColor: isDarkMode ? '#666' : '#e0e0e0',
+      minWidth: 100,
+    },
+    filterText: {
+      fontSize: 13,
+      color: isDarkMode ? 'white' : '#333',
+      marginRight: 8,
+      fontFamily: FONTS_FAMILY.Poppins_Regular,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    dropdownContainer: {
+      backgroundColor: isDarkMode ? '#333' : 'white',
+      borderRadius: 8,
+      margin: 20,
+      maxHeight: 300,
+      minWidth: 250,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.25,
+      shadowRadius: 4,
+      elevation: 5,
+    },
+    dropdownItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: isDarkMode ? '#555' : '#f0f0f0',
+    },
+    selectedDropdownItem: {
+      backgroundColor: isDarkMode ? '#444' : '#f0f8ff',
+    },
+    dropdownItemText: {
+      fontSize: 14,
+      color: isDarkMode ? 'white' : '#333',
+      fontFamily: FONTS_FAMILY.Poppins_Regular,
+      flex: 1,
+    },
+    selectedDropdownItemText: {
+      color: App_Primary_color,
+      fontWeight: '600',
+    },
+    contentContainer: {
+      flex: 1,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+      backgroundColor: isDarkMode ? darkMode25 : '#f5f5f5',
+    },
+    gridContainer: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      paddingBottom: 20,
+    },
+    gridItem: {
+      width: '48%',
+      marginBottom: 16,
+    },
+    influencerCard: {
+      backgroundColor: isDarkMode ? '#333' : 'white',
+      borderRadius: 7,
+      padding: 16,
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.12,
+      shadowRadius: 8,
+      elevation: 6,
+      borderWidth: 0.5,
+      borderColor: isDarkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
+      marginBottom: 5,
+    },
+    imageContainer: {
+      position: 'relative',
+      marginBottom: 12,
+    },
+    profileImage: {
+      width: 70,
+      height: 70,
+      borderRadius: 35,
+    },
+    blockedProfileImage: {
+      opacity: 0.5,
+    },
+    blockedOverlay: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(0,0,0,0.6)',
+      borderRadius: 35,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    cardContent: {
+      alignItems: 'center',
+      width: '100%',
+    },
+    influencerName: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: isDarkMode ? 'white' : '#333',
+      marginBottom: 4,
+      textAlign: 'center',
+      fontFamily: FONTS_FAMILY.Poppins_Regular,
+    },
+    influencerCategory: {
+      fontSize: 12,
+      color: isDarkMode ? '#bbb' : '#666',
+      marginBottom: 8,
+      textAlign: 'center',
+      fontFamily: FONTS_FAMILY.Poppins_Regular,
+    },
+    blockButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#FF4444',
+      paddingVertical: 6,
+      paddingHorizontal: 16,
+      borderRadius: 19,
+      minWidth: 100,
+    },
+    unblockButton: {
+      backgroundColor: '#00CD52',
+    },
+    blockButtonDisabled: {
+      opacity: 0.6,
+    },
+    blockIcon: {
+      marginRight: 4,
+    },
+    blockButtonText: {
+      fontFamily: FONTS_FAMILY.Poppins_Regular,
+      color: 'white',
+      fontSize: 10,
+      fontWeight: '600',
+    },
+    emptyContainer: {
+      flex: 1,
+      width: '100%',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 50,
+    },
+    emptyText: {
+      fontSize: 16,
+      color: isDarkMode ? '#bbb' : '#666',
+      fontFamily: FONTS_FAMILY.Poppins_Regular,
+      marginTop: 12,
+    },
+  })
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
+      <LinearGradient
+        colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.header}
+      >
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
           <Icon name='chevron-back' size={24} color='#fff' />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Influencers</Text>
-      </View>
+      </LinearGradient>
 
-      {/* Tabs Section */}
-      <View style={styles.tabsContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabsScrollContainer}>
-          {tabs.map((tab) => (
-            <TabButton
-              key={tab}
-              title={tab}
-              isActive={activeTab === tab}
-              onPress={() => handleTabChange(tab)}
-            />
-          ))}
-        </ScrollView>
-      </View>
+      <LinearGradient
+        colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+      >
+        <View style={styles.tabsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabsScrollContainer}>
+            {tabs.map((tab) => (
+              <TabButton
+                key={tab}
+                title={tab}
+                isActive={activeTab === tab}
+                onPress={() => handleTabChange(tab)}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      </LinearGradient>
 
-      {/* Filters Section */}
       <View style={styles.filtersContainer}>
-        {/* <FilterDropdown title="Date" showArrow={false} /> */}
         <FilterDropdown
           title={selectedCampaign ? selectedCampaign.Title : "Campaign"}
           onPress={() => setShowCampaignDropdown(true)}
         />
       </View>
 
-      {/* Campaign Dropdown Modal */}
       <CampaignDropdownModal />
 
-      {/* Influencers Grid */}
       <ScrollView
         style={styles.contentContainer}
         showsVerticalScrollIndicator={false}>
         <View style={styles.gridContainer}>
-          {allInfluencers.map((item, index) => (
-            <View key={item.id || index} style={styles.gridItem}>
-              <InfluencerCard item={item} />
+          {isLoading ? (
+            <>
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <View key={item} style={styles.gridItem}>
+                  <InfluencerCardShimmer isDarkMode={isDarkMode} />
+                </View>
+              ))}
+            </>
+          ) : allInfluencers.length > 0 ? (
+            allInfluencers.map((item, index) => (
+              <View key={item._id || item.id || index} style={styles.gridItem}>
+                <InfluencerCard item={item} />
+              </View>
+            ))
+          ) : (
+            <View style={styles.emptyContainer}>
+              <Icon name="people-outline" size={50} color={isDarkMode ? '#666' : '#9CA3AF'} />
+              <Text style={styles.emptyText}>No influencers found</Text>
             </View>
-          ))}
+          )}
         </View>
-
-        {allInfluencers.length === 0 && (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No influencers found</Text>
-          </View>
-        )}
       </ScrollView>
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    backgroundColor: App_Primary_color,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 18,
-    paddingTop: 40,
-    gap: 90,
-  },
-  backButton: {
-    marginRight: 12,
-  },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  // Tabs Styles
-  tabsContainer: {
-    backgroundColor: App_Primary_color,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  tabsScrollContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  tabButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 6,
-    marginRight: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  activeTabButton: {
-    backgroundColor: '#fff',
-  },
-  tabText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  activeTabText: {
-    color: 'black',
-  },
-  // Filters Styles
-  filtersContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomColor: '#e0e0e0',
-  },
-  filterDropdown: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    marginRight: 16,
-    backgroundColor: '#f8f8f8',
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-    minWidth: 100,
-  },
-  filterText: {
-    fontSize: 13,
-    color: '#333',
-    marginRight: 8,
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-    // flex: 1,
-  },
-  // Modal Styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  dropdownContainer: {
-    backgroundColor: 'white',
-    borderRadius: 8,
-    margin: 20,
-    maxHeight: 300,
-    minWidth: 250,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  dropdownItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  selectedDropdownItem: {
-    backgroundColor: '#f0f8ff',
-  },
-  dropdownItemText: {
-    fontSize: 14,
-    color: '#333',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-    flex: 1,
-  },
-  selectedDropdownItemText: {
-    color: App_Primary_color,
-    fontWeight: '600',
-  },
-  contentContainer: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    paddingBottom: 20,
-  },
-  gridItem: {
-    width: '48%',
-    marginBottom: 16,
-  },
-  influencerCard: {
-    backgroundColor: 'white',
-    borderRadius: 7,
-    padding: 16,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 1,
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 6,
-    borderWidth: 0.5,
-    borderColor: 'rgba(0,0,0,0.05)',
-    marginBottom: 5
-  },
-  imageContainer: {
-    position: 'relative',
-    marginBottom: 12,
-  },
-  profileImage: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-  },
-  verifiedBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    backgroundColor: '#4CAF50',
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'white',
-  },
-  cardContent: {
-    alignItems: 'center',
-    width: '100%',
-  },
-  influencerName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 4,
-    textAlign: 'center',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  influencerCategory: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 8,
-    textAlign: 'center',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  statusBadge: {
-    backgroundColor: '#00CD52',
-    padding: 4,
-    borderRadius: 19,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statusText: {
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-    color: 'white',
-    fontSize: 10
-  },
-  ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  starsContainer: {
-    flexDirection: 'row',
-    marginRight: 4,
-  },
-  ratingText: {
-    fontSize: 12,
-    color: '#333',
-    fontWeight: '600',
-    marginRight: 2,
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  reviewsText: {
-    fontSize: 12,
-    color: '#666',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 50,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#666',
-    fontFamily: FONTS_FAMILY.Poppins_Regular,
-  },
-})
 
 export default InfluencersScreen

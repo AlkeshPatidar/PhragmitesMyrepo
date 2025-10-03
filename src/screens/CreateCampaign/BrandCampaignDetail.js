@@ -542,6 +542,7 @@ import {useIsFocused} from '@react-navigation/native'
 import { ToastMsg } from '../../utils/helperFunctions'
 import ForgotPassword from '../Auth/ForgetPassword'
 import { useSelector } from 'react-redux'
+import LinearGradient from 'react-native-linear-gradient'
 
 const {width, height} = Dimensions.get('window')
 
@@ -1206,8 +1207,8 @@ const styles = StyleSheet.create({
     borderColor: App_Primary_color,
   },
   activeTabButton: {
-    backgroundColor: '#D64A3A',
-    borderColor: '#D64A3A',
+    backgroundColor: App_Primary_color,
+    // borderColor: '#D64A3A',
   },
   tabButtonText: {
     fontSize: 12,
@@ -1405,6 +1406,19 @@ const styles = StyleSheet.create({
 
       {/* Header */}
       <View style={styles.header}>
+              <LinearGradient
+                  colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+        
+                  }}
+                />
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
@@ -1603,7 +1617,7 @@ const styles = StyleSheet.create({
         <View style={{height: 20}} />
       </ScrollView>
 
-      <View style={styles.homeIndicator} />
+      {/* <View style={styles.homeIndicator} /> */}
 
       {/* Three Dots Menu */}
       <ThreeDotsMenu />

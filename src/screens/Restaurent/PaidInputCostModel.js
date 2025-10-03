@@ -11,7 +11,9 @@ import {
 } from 'react-native'
 import {Cross} from '../../assets/SVGs'
 import CustomInputField from '../../components/wrapper/CustomInput'
-import { App_Primary_color } from '../../common/Colors/colors'
+import { App_Primary_color, darkMode25 } from '../../common/Colors/colors'
+import { useSelector } from 'react-redux'
+import CustomButton from '../../components/Button'
 
 const {height: screenHeight} = Dimensions.get('window')
 
@@ -19,6 +21,9 @@ const PaidInputModel = ({isVisible, onClose, onNext}) => {
   const [selectedType, setSelectedType] = useState('Barter')
   const [slideAnim] = useState(new Animated.Value(screenHeight))
   const [cost, setCost] = useState(0)
+
+      const {isDarkMode} = useSelector(state => state.theme)
+
 
 
   useEffect(() => {
@@ -56,61 +61,14 @@ const PaidInputModel = ({isVisible, onClose, onNext}) => {
   }
 
 
-  return (
-    <Modal
-      visible={isVisible}
-      transparent
-      animationType='none'
-      onRequestClose={handleClose}>
-      <TouchableWithoutFeedback onPress={handleClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <Animated.View
-              style={[
-                styles.modalContainer,
-                {
-                  transform: [{translateY: slideAnim}],
-                },
-              ]}>
-              {/* Header */}
-              <View style={styles.header}>
-                <TouchableOpacity
-                  onPress={handleClose}
-                  style={styles.closeButton}>
-                  <Cross />
-                </TouchableOpacity>
-                <Text style={styles.title}>Paid Collaboration</Text>
-                <View style={styles.placeholder} />
-              </View>
-
-              {/* Content */}
-              <View style={styles.content}>
-                <CustomInputField label={'Cost'} 
-                onChangeText={setCost}
-                keyboardType={'numeric'}
-                />
-              </View>
-
-              {/* Next Button */}
-              <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-                <Text style={styles.nextButtonText}>Submit</Text>
-              </TouchableOpacity>
-            </Animated.View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
-    </Modal>
-  )
-}
-
-const styles = StyleSheet.create({
+  const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContainer: {
-    backgroundColor: 'white',
+    backgroundColor:isDarkMode? darkMode25: 'white',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingBottom: 20,
@@ -133,13 +91,13 @@ const styles = StyleSheet.create({
   },
   closeButtonText: {
     fontSize: 24,
-    color: '#666',
+    color:isDarkMode?'white': '#666',
     fontWeight: '300',
   },
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color:isDarkMode?'white': '#333',
     textAlign: 'center',
   },
   placeholder: {
@@ -191,5 +149,62 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 })
+
+  return (
+    <Modal
+      visible={isVisible}
+      transparent
+      animationType='none'
+      onRequestClose={handleClose}>
+      <TouchableWithoutFeedback onPress={handleClose}>
+        <View style={styles.overlay}>
+          <TouchableWithoutFeedback>
+            <Animated.View
+              style={[
+                styles.modalContainer,
+                {
+                  transform: [{translateY: slideAnim}],
+                },
+              ]}>
+              {/* Header */}
+              <View style={styles.header}>
+                <TouchableOpacity
+                  onPress={handleClose}
+                  style={styles.closeButton}>
+                  {/* <Cross fill={'white'}/> */}
+                </TouchableOpacity>
+                <Text style={styles.title}>Paid Collaboration</Text>
+                <View style={styles.placeholder} />
+              </View>
+
+              {/* Content */}
+              <View style={styles.content}>
+                <CustomInputField label={'Cost'} 
+                onChangeText={setCost}
+                keyboardType={'numeric'}
+                placeholder={'Enter cost'}
+                />
+              </View>
+
+              {/* Next Button */}
+              {/* <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+                <Text style={styles.nextButtonText}>Submit</Text>
+              </TouchableOpacity> */}
+                 <CustomButton
+                title={'Submit'}
+                style={{
+                  width: '90%'
+                }}
+                onPress={handleNext}
+              />
+            </Animated.View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
+    </Modal>
+  )
+}
+
+
 
 export default PaidInputModel

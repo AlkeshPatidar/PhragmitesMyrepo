@@ -15,6 +15,7 @@ import SpaceBetweenRow from '../../components/wrapper/spacebetween'
 import CustomText from '../../components/TextComponent'
 import ThemeToggle from '../../components/ThemeToggle'
 import { useSelector } from 'react-redux'
+import LinearGradient from 'react-native-linear-gradient'
 
 const Settings = ({navigation}) => {
   const handleEmailPress = (email) => {
@@ -61,6 +62,19 @@ const styles = StyleSheet.create({
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
+              <LinearGradient
+                  colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+        
+                  }}
+                />
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <BackArrow />
         </TouchableOpacity>

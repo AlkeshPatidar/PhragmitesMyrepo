@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useContext} from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import {
   View,
   Text,
@@ -11,21 +11,23 @@ import {
   ActivityIndicator,
   Platform,
 } from 'react-native'
-import {launchImageLibrary} from 'react-native-image-picker'
-import {useDispatch, useSelector} from 'react-redux'
-import {apiGet, BASE_URL, getItem} from '../../utils/Apis'
-import {ToastMsg} from '../../utils/helperFunctions'
+import { launchImageLibrary } from 'react-native-image-picker'
+import { useDispatch, useSelector } from 'react-redux'
+import { apiGet, BASE_URL, getItem } from '../../utils/Apis'
+import { ToastMsg } from '../../utils/helperFunctions'
 import urls from '../../config/urls'
-import {setUser} from '../../redux/reducer/user'
-import {BackArrow} from '../../assets/SVGs'
-import {App_Primary_color, darkMode25} from '../../common/Colors/colors'
-import {FONTS_FAMILY} from '../../assets/Fonts'
+import { setUser } from '../../redux/reducer/user'
+import { BackArrow } from '../../assets/SVGs'
+import { App_Primary_color, darkMode25 } from '../../common/Colors/colors'
+import { FONTS_FAMILY } from '../../assets/Fonts'
 import { useLoginCheck } from '../../utils/Context'
+import LinearGradient from 'react-native-linear-gradient'
+import { moderateScale } from 'react-native-size-matters'
 
-const EditInfluencerProfileScreen = ({navigation}) => {
+const EditInfluencerProfileScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(false)
   const [imageUploading, setImageUploading] = useState(false)
-    const {isDarkMode} = useSelector(state => state.theme)
+  const { isDarkMode } = useSelector(state => state.theme)
 
   const [profileData, setProfileData] = useState({
     FirstName: '',
@@ -35,7 +37,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
     selectedImageData: null,
   })
 
-  const {loggedInby, setloggedInby} = useLoginCheck()
+  const { loggedInby, setloggedInby } = useLoginCheck()
 
   const dispatch = useDispatch()
 
@@ -147,7 +149,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
         },
         body: JSON.stringify({
           FirstName: profileData.FirstName,
-          ...(loggedInby === 'Influencers' && {Gender: profileData.Gender}),
+          ...(loggedInby === 'Influencers' && { Gender: profileData.Gender }),
         }),
       })
 
@@ -184,7 +186,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
           `profile_image_${Date.now()}.jpg`,
       })
 
-        const url =
+      const url =
         loggedInby === 'Influencers'
           ? `${BASE_URL}/api/influencer/InfluencerUploadProfileImage`
           : `${BASE_URL}/api/brand/BrandUploadProfileImage`
@@ -218,7 +220,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
   }
 
   // console.log(loggedInby,'LoggedINby');
-  
+
 
   const handleSaveProfile = async () => {
     if (!profileData.FirstName?.trim()) {
@@ -248,7 +250,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
 
   const getUserProfile = async () => {
     try {
-       const url =
+      const url =
         loggedInby === 'Influencers'
           ? urls.getInfluencerProfile
           : urls.getBrandProfile
@@ -266,157 +268,177 @@ const EditInfluencerProfileScreen = ({navigation}) => {
   }
 
   const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor:isDarkMode?darkMode25: '#F8F9FA',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'ios' ? 50 : 20,
-    paddingBottom: 20,
-    backgroundColor: App_Primary_color,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
-  },
-  backButton: {
-    fontSize: 16,
-    color: '#007AFF',
-    fontWeight: '500',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: 'white',
-  },
-  placeholder: {
-    width: 50,
-  },
-  content: {
-    padding: 20,
-  },
-  imageSection: {
-    alignItems: 'center',
-    marginBottom: 30,
-  },
-  imageContainer: {
-    position: 'relative',
-    marginBottom: 15,
-  },
-  profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 3,
-    borderColor: App_Primary_color,
-  },
-  placeholderImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: '#E5E5E5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#CCC',
-    borderStyle: 'dashed',
-  },
-  placeholderText: {
-    fontSize: 12,
-    color: '#666',
-    textAlign: 'center',
-  },
-  imageLoader: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  changeImageButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  changeImageText: {
-    color: App_Primary_color,
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  formSection: {
-    marginBottom: 30,
-  },
-  inputGroup: {
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: '600',
-    color:isDarkMode?'white': '#333',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor:isDarkMode?'#5555': '#FFF',
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    borderRadius: 10,
-    paddingHorizontal: 15,
-    paddingVertical: 12,
-    fontSize: 16,
-    color:isDarkMode?'white': '#333',
-  },
-  genderContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  genderButton: {
-    flex: 1,
-    backgroundColor:isDarkMode?'#7777': '#FFF',
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    borderRadius: 10,
-    paddingVertical: 12,
-    marginHorizontal: 4,
-    alignItems: 'center',
-  },
-  genderButtonActive: {
-    backgroundColor: App_Primary_color,
-    borderColor: App_Primary_color,
-  },
-  genderButtonText: {
-    fontSize: 16,
-    color:isDarkMode?'white': '#666',
-    fontWeight: '500',
-  },
-  genderButtonTextActive: {
-    color: '#FFF',
-  },
-  saveButton: {
-    backgroundColor: App_Primary_color,
-    borderRadius: 12,
-    paddingVertical: 15,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  saveButtonDisabled: {
-    opacity: 0.7,
-  },
-  saveButtonText: {
-    color: '#FFF',
-    fontSize: 14,
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-  },
-})
+    container: {
+      flex: 1,
+      backgroundColor: isDarkMode ? darkMode25 : '#F8F9FA',
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 20,
+      paddingTop: Platform.OS === 'ios' ? 50 : 20,
+      paddingBottom: 20,
+      backgroundColor: App_Primary_color,
+      borderBottomWidth: 1,
+      borderBottomColor: '#E5E5E5',
+    },
+    backButton: {
+      fontSize: 16,
+      color: '#007AFF',
+      fontWeight: '500',
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: 'white',
+    },
+    placeholder: {
+      width: 50,
+    },
+    content: {
+      padding: 20,
+    },
+    imageSection: {
+      alignItems: 'center',
+      marginBottom: 30,
+    },
+    imageContainer: {
+      position: 'relative',
+      marginBottom: 15,
+    },
+    profileImage: {
+      width: 120,
+      height: 120,
+      borderRadius: 60,
+      borderWidth: 3,
+      borderColor: App_Primary_color,
+    },
+    placeholderImage: {
+      width: 120,
+      height: 120,
+      borderRadius: 60,
+      backgroundColor: '#E5E5E5',
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderWidth: 2,
+      borderColor: '#CCC',
+      borderStyle: 'dashed',
+    },
+    placeholderText: {
+      fontSize: 12,
+      color: '#666',
+      textAlign: 'center',
+    },
+    imageLoader: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(255, 255, 255, 0.8)',
+      borderRadius: 60,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    changeImageButton: {
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+    },
+    changeImageText: {
+      color: App_Primary_color,
+      fontSize: 16,
+      fontWeight: '500',
+    },
+    formSection: {
+      marginBottom: 30,
+    },
+    inputGroup: {
+      marginBottom: 20,
+    },
+    label: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: isDarkMode ? 'white' : '#333',
+      marginBottom: 8,
+    },
+    input: {
+      backgroundColor: isDarkMode ? '#5555' : '#FFF',
+      borderWidth: 1,
+      borderColor: '#E5E5E5',
+      borderRadius: 10,
+      paddingHorizontal: 15,
+      paddingVertical: 12,
+      fontSize: 16,
+      color: isDarkMode ? 'white' : '#333',
+    },
+    genderContainer: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    genderButton: {
+      flex: 1,
+      backgroundColor: isDarkMode ? '#7777' : '#FFF',
+      borderWidth: 1,
+      borderColor: '#E5E5E5',
+      borderRadius: 10,
+      paddingVertical: 12,
+      marginHorizontal: 4,
+      alignItems: 'center',
+    },
+    genderButtonActive: {
+      backgroundColor: App_Primary_color,
+      borderColor: App_Primary_color,
+    },
+    genderButtonText: {
+      fontSize: 16,
+      color: isDarkMode ? 'white' : '#666',
+      fontWeight: '500',
+    },
+    genderButtonTextActive: {
+      color: '#FFF',
+    },
+    saveButton: {
+      backgroundColor: App_Primary_color,
+      borderRadius: 12,
+      paddingVertical: 15,
+      alignItems: 'center',
+      marginTop: 10,
+    },
+    saveButtonDisabled: {
+      opacity: 0.7,
+    },
+    saveButtonText: {
+      color: '#FFF',
+      fontSize: 14,
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+    },
+    gradientButton: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderRadius: moderateScale(8),
+      height:40
+    },
+  })
 
 
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
+        <LinearGradient
+          colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+
+          }}
+        />
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <BackArrow />
         </TouchableOpacity>
@@ -430,7 +452,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
           <TouchableOpacity onPress={selectImage} style={styles.imageContainer}>
             {profileData.Image ? (
               <Image
-                source={{uri: profileData.Image}}
+                source={{ uri: profileData.Image }}
                 style={styles.profileImage}
                 onError={error => console.log('Image load error:', error)}
                 onLoad={() => console.log('Image loaded successfully')}
@@ -462,11 +484,11 @@ const EditInfluencerProfileScreen = ({navigation}) => {
               value={profileData.FirstName}
               onChangeText={text => handleInputChange('FirstName', text)}
               placeholder='Enter your first name'
-              placeholderTextColor={isDarkMode? 'white': '#999'}
+              placeholderTextColor={isDarkMode ? 'white' : '#999'}
             />
           </View>
 
-     { loggedInby =='Influencers' &&    <View style={styles.inputGroup}>
+          {loggedInby == 'Influencers' && <View style={styles.inputGroup}>
             <Text style={styles.label}>Gender</Text>
             <View style={styles.genderContainer}>
               <TouchableOpacity
@@ -479,7 +501,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
                   style={[
                     styles.genderButtonText,
                     profileData.Gender === 'Male' &&
-                      styles.genderButtonTextActive,
+                    styles.genderButtonTextActive,
                   ]}>
                   Male
                 </Text>
@@ -494,7 +516,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
                   style={[
                     styles.genderButtonText,
                     profileData.Gender === 'Female' &&
-                      styles.genderButtonTextActive,
+                    styles.genderButtonTextActive,
                   ]}>
                   Female
                 </Text>
@@ -509,7 +531,7 @@ const EditInfluencerProfileScreen = ({navigation}) => {
                   style={[
                     styles.genderButtonText,
                     profileData.Gender === 'Other' &&
-                      styles.genderButtonTextActive,
+                    styles.genderButtonTextActive,
                   ]}>
                   Other
                 </Text>
@@ -519,15 +541,22 @@ const EditInfluencerProfileScreen = ({navigation}) => {
         </View>
 
         {/* Save Button */}
+
         <TouchableOpacity
-          style={[styles.saveButton, loading && styles.saveButtonDisabled]}
+          // style={[styles.saveButton, loading && styles.saveButtonDisabled]}
           onPress={handleSaveProfile}
           disabled={loading}>
-          {loading ? (
-            <ActivityIndicator color='#FFF' />
-          ) : (
-            <Text style={styles.saveButtonText}>Save Changes</Text>
-          )}
+          <LinearGradient
+            colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.gradientButton}>
+            {loading ? (
+              <ActivityIndicator color='#FFF' />
+            ) : (
+              <Text style={styles.saveButtonText}>Save Changes</Text>
+            )}
+          </LinearGradient>
         </TouchableOpacity>
       </View>
     </ScrollView>

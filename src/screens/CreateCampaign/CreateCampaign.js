@@ -46,7 +46,7 @@
 //   const [categories, setCategories] = useState([])
 
 //   console.log(route?.params?.campaignId);
-  
+
 //   const colors = [
 //     {name: 'Red', value: 'red'},
 //     {name: 'Blue', value: 'blue'},
@@ -75,7 +75,7 @@
 //       setDescription(campaignDetail.Description || '')
 //       setDescription1(campaignDetail.Expectations || '')
 //       setDescription2(campaignDetail.Description2 || '')
-      
+
 //       // Check if category exists in available categories
 //       const existingCategory = categories.find(cat => cat?.Title === campaignDetail.Category)
 //       if (existingCategory) {
@@ -85,14 +85,14 @@
 //         setCustomCategory(campaignDetail.Category || '')
 //         setIsCustomCategory(true)
 //       }
-      
+
 //       setColor(campaignDetail.Color || '')
-      
+
 //       // Set start date if available
 //       if (campaignDetail.StartDate) {
 //         setStartDate(new Date(campaignDetail.StartDate))
 //       }
-      
+
 //       // Set existing image as selected file (for display purposes)
 //       if (campaignDetail.Assets) {
 //         setSelectedFile({
@@ -162,7 +162,7 @@
 //       if (response.didCancel || response.error) {
 //         return
 //       }
-      
+
 //       if (response.assets && response.assets[0]) {
 //         setSelectedFile(response.assets[0])
 //       }
@@ -233,7 +233,7 @@
 //       )
 
 //       const formdata = new FormData()
-      
+
 //       // Only append image if it's a new file (not the existing URL)
 //       if (selectedFile && !selectedFile.uri.startsWith('http')) {
 //         formdata.append('Assets', {
@@ -597,7 +597,7 @@
 //                 </Text>
 //                 <Icon name="calendar-today" size={20} color="#666" />
 //               </TouchableOpacity>
-              
+
 //               {showDatePicker && (
 //                 <DateTimePicker
 //                   value={startDate}
@@ -677,7 +677,7 @@
 //                 {/* <Label /> */}
 //                 <Text style={styles.radioText}>Select Category</Text>
 //               </Row>
-              
+
 //               {/* Available Categories */}
 //               <ScrollView 
 //                 horizontal 
@@ -701,7 +701,7 @@
 //                     </Text>
 //                   </TouchableOpacity>
 //                 ))}
-                
+
 //                 {/* Add Custom Category Button */}
 //                 <TouchableOpacity
 //                   style={[
@@ -1017,7 +1017,7 @@
 // export default CreateCampaign
 
 
-import React, {useState, useEffect} from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   View,
   Text,
@@ -1034,19 +1034,21 @@ import {
 } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialIcons'
 import DateTimePicker from '@react-native-community/datetimepicker'
-import {launchImageLibrary} from 'react-native-image-picker'
-import {FONTS_FAMILY} from '../../assets/Fonts'
+import { launchImageLibrary } from 'react-native-image-picker'
+import { FONTS_FAMILY } from '../../assets/Fonts'
 import IMG from '../../assets/Images'
-import {App_Primary_color, darkMode25} from '../../common/Colors/colors'
-import {BackArrow, Label} from '../../assets/SVGs'
+import { App_Primary_color, darkMode25 } from '../../common/Colors/colors'
+import { BackArrow, Label } from '../../assets/SVGs'
 import Row from '../../components/wrapper/row'
 import useLoader from '../../utils/LoaderHook'
 import { ToastMsg } from '../../utils/helperFunctions'
 import { getItem, apiGet } from '../../utils/Apis'
 import { urls } from '../../utils/Apis' // Assuming urls is exported from Apis
 import { useSelector } from 'react-redux'
+import LinearGradient from 'react-native-linear-gradient'
+import CustomButton from '../../components/Button'
 
-const CreateCampaign = ({navigation, route}) => {
+const CreateCampaign = ({ navigation, route }) => {
   const [campaignName, setCampaignName] = useState('')
   const [campaignTitle, setCampaignTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -1062,31 +1064,31 @@ const CreateCampaign = ({navigation, route}) => {
   const [isEditMode, setIsEditMode] = useState(false)
   const [startDate, setStartDate] = useState(new Date())
   const [showDatePicker, setShowDatePicker] = useState(false)
-  const {showLoader, hideLoader}=useLoader()
+  const { showLoader, hideLoader } = useLoader()
   const [categories, setCategories] = useState([])
 
   console.log(route?.params?.campaignId);
-  
+
   const colors = [
-    {name: 'Red', value: 'red'},
-    {name: 'Blue', value: 'blue'},
-    {name: 'Green', value: 'green'},
-    {name: 'Yellow', value: 'yellow'},
-    {name: 'Purple', value: 'purple'},
-    {name: 'Orange', value: 'orange'},
+    { name: 'Red', value: 'red' },
+    { name: 'Blue', value: 'blue' },
+    { name: 'Green', value: 'green' },
+    { name: 'Yellow', value: 'yellow' },
+    { name: 'Purple', value: 'purple' },
+    { name: 'Orange', value: 'orange' },
   ]
 
   // Campaign type options
   const campaignTypes = [
-    {name: 'Anytime', value: 'Anytime'},
-    {name: 'Events', value: 'Events'},
-    {name: 'Invites', value: 'Invites'},
-    {name: 'Gifts', value: 'Gifts'},
+    { name: 'Anytime', value: 'Anytime' },
+    { name: 'Events', value: 'Events' },
+    { name: 'Invites', value: 'Invites' },
+    { name: 'Gifts', value: 'Gifts' },
   ]
 
   // Check if we're in edit mode and fetch campaign details
   useEffect(() => {
-  getCategories()
+    getCategories()
 
     if (route?.params?.campaignId) {
       setIsEditMode(true)
@@ -1104,7 +1106,7 @@ const CreateCampaign = ({navigation, route}) => {
       setDescription1(campaignDetail.Expectations || '')
       setDescription2(campaignDetail.Description2 || '')
       setCampaignType(campaignDetail.CampaignType || '') // Set campaign type from details
-      
+
       // Check if category exists in available categories
       const existingCategory = categories.find(cat => cat?.Title === campaignDetail.Category)
       if (existingCategory) {
@@ -1114,14 +1116,14 @@ const CreateCampaign = ({navigation, route}) => {
         setCustomCategory(campaignDetail.Category || '')
         setIsCustomCategory(true)
       }
-      
+
       setColor(campaignDetail.Color || '')
-      
+
       // Set start date if available
       if (campaignDetail.StartDate) {
         setStartDate(new Date(campaignDetail.StartDate))
       }
-      
+
       // Set existing image as selected file (for display purposes)
       if (campaignDetail.Assets) {
         setSelectedFile({
@@ -1149,7 +1151,7 @@ const CreateCampaign = ({navigation, route}) => {
     }
   }
 
-   const getCategories = async () => {
+  const getCategories = async () => {
     try {
       showLoader()
       const res = await apiGet(
@@ -1191,7 +1193,7 @@ const CreateCampaign = ({navigation, route}) => {
       if (response.didCancel || response.error) {
         return
       }
-      
+
       if (response.assets && response.assets[0]) {
         setSelectedFile(response.assets[0])
       }
@@ -1219,15 +1221,15 @@ const CreateCampaign = ({navigation, route}) => {
       return false
     }
     if (!campaignTitle.trim()) {
-     ToastMsg('Please enter campaign title')
+      ToastMsg('Please enter campaign title')
       return false
     }
     if (!description.trim()) {
-     ToastMsg('Please enter description')
+      ToastMsg('Please enter description')
       return false
     }
     if (!description1.trim()) {
-     ToastMsg('Please enter Expectations')
+      ToastMsg('Please enter Expectations')
       return false
     }
     if (!campaignType) {
@@ -1270,7 +1272,7 @@ const CreateCampaign = ({navigation, route}) => {
       )
 
       const formdata = new FormData()
-      
+
       // Only append image if it's a new file (not the existing URL)
       if (selectedFile && !selectedFile.uri.startsWith('http')) {
         formdata.append('Assets', {
@@ -1292,7 +1294,7 @@ const CreateCampaign = ({navigation, route}) => {
       // formdata.append('Description2', description2.trim())
       formdata.append('StartDate', startDate.toISOString())
 
-      const apiUrl = isEditMode 
+      const apiUrl = isEditMode
         ? `https://influencer-brands-backend.vercel.app/api/brand/UpdateCamapign/${route?.params?.campaignId}`
         : 'https://influencer-brands-backend.vercel.app/api/brand/CreateCampaign'
 
@@ -1323,269 +1325,269 @@ const CreateCampaign = ({navigation, route}) => {
     }
   }
 
- const {isDarkMode} = useSelector(state => state.theme)
+  const { isDarkMode } = useSelector(state => state.theme)
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: isDarkMode ? darkMode25 : '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomColor: isDarkMode ? '#555' : '#f0f0f0',
-    backgroundColor: App_Primary_color,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '600',
-    color: 'white',
-    textAlign: 'center',
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    backgroundColor: isDarkMode ? darkMode25 : '#f5f5f5',
-  },
-  formSection: {
-    padding: 15,
-    borderRadius: 12,
-    backgroundColor: isDarkMode ? '#333' : 'white',
-    marginBottom: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: isDarkMode ? darkMode25 : '#f5f5f5',
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  section: {
-    // marginBottom: 10,
-  },
-  inputContainer: {
-    borderColor: isDarkMode ? '#555' : '#e0e0e0',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    minHeight: 48,
-    backgroundColor: isDarkMode ? '#444' : '#f9f9f9',
-  },
-  textInput: {
-    fontSize: 16,
-    color: isDarkMode ? 'white' : '#333',
-    flex: 1,
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-  },
-  datePickerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderColor: isDarkMode ? '#555' : '#e0e0e0',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 15,
-    backgroundColor: isDarkMode ? '#444' : '#f9f9f9',
-  },
-  datePickerText: {
-    fontSize: 16,
-    color: isDarkMode ? 'white' : '#333',
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-  },
-  radioText: {
-    fontSize: 16,
-    color: isDarkMode ? 'white' : '#333',
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-    fontWeight: '600',
-  },
-  categoryScroll: {
-    marginTop: 5,
-  },
-  categoryButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: isDarkMode ? '#555' : '#f0f0f0',
-    marginRight: 10,
-    borderWidth: 1,
-    borderColor: isDarkMode ? '#666' : '#e0e0e0',
-  },
-  selectedCategoryButton: {
-    backgroundColor: App_Primary_color,
-    borderColor: App_Primary_color,
-  },
-  customCategoryButton: {
-    backgroundColor: isDarkMode ? '#333' : '#fff',
-    borderColor: App_Primary_color,
-    borderStyle: 'dashed',
-  },
-  selectedCustomCategoryButton: {
-    backgroundColor: App_Primary_color,
-    borderColor: App_Primary_color,
-    borderStyle: 'solid',
-  },
-  categoryButtonText: {
-    fontSize: 14,
-    color: isDarkMode ? 'white' : '#666',
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-  },
-  selectedCategoryButtonText: {
-    color: 'white',
-  },
-  customCategoryButtonText: {
-    color: App_Primary_color,
-    fontWeight: '600',
-  },
-  selectedCustomCategoryButtonText: {
-    color: 'white',
-  },
-  // Campaign type styles
-  campaignTypeContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 5,
-  },
-  campaignTypeButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 8,
-    backgroundColor: isDarkMode ? '#555' : '#f0f0f0',
-    borderWidth: 1,
-    borderColor: isDarkMode ? '#666' : '#e0e0e0',
-    minWidth: 80,
-    alignItems: 'center',
-  },
-  selectedCampaignTypeButton: {
-    backgroundColor: App_Primary_color,
-    borderColor: App_Primary_color,
-  },
-  campaignTypeButtonText: {
-    fontSize: 14,
-    color: isDarkMode ? 'white' : '#666',
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-    fontWeight: '500',
-  },
-  selectedCampaignTypeButtonText: {
-    color: 'white',
-    fontWeight: '600',
-  },
-  colorContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 5,
-  },
-  colorButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  selectedColorButton: {
-    borderColor: isDarkMode ? 'white' : '#333',
-    borderWidth: 3,
-  },
-  uploadContainer: {
-    borderWidth: 1,
-    borderColor: isDarkMode ? '#555' : '#e0e0e0',
-    borderRadius: 8,
-    paddingVertical: 30,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    backgroundColor: isDarkMode ? '#444' : '#fafafa',
-    borderStyle: 'dashed',
-  },
-  uploadIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: isDarkMode ? '#333' : '#fff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderBottomColor: isDarkMode ? '#555' : '#f0f0f0',
+      backgroundColor: App_Primary_color,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  uploadTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: isDarkMode ? 'white' : '#333',
-    marginBottom: 8,
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-  },
-  uploadSubtitle: {
-    fontSize: 14,
-    color: isDarkMode ? '#bbb' : '#666',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  selectedImageContainer: {
-    alignItems: 'center',
-  },
-  selectedImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
-    marginBottom: 10,
-  },
-  selectedImageText: {
-    fontSize: 14,
-    color: isDarkMode ? 'white' : '#333',
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-  },
-  assetImage: {
-    alignSelf: 'center',
-    height: 200,
-    width: '100%',
-    marginTop: 16,
-    marginBottom: 20,
-  },
-  submitButton: {
-    backgroundColor: App_Primary_color,
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginBottom: 30,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
+    backButton: {
+      width: 40,
+      height: 40,
+      justifyContent: 'center',
+      alignItems: 'center',
     },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  submitButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
-    fontFamily: FONTS_FAMILY.Poppins_Medium,
-  },
-});
+    headerTitle: {
+      flex: 1,
+      fontSize: 18,
+      fontWeight: '600',
+      color: 'white',
+      textAlign: 'center',
+    },
+    placeholder: {
+      width: 40,
+    },
+    content: {
+      flex: 1,
+      paddingHorizontal: 20,
+      paddingTop: 20,
+      backgroundColor: isDarkMode ? darkMode25 : '#f5f5f5',
+    },
+    formSection: {
+      padding: 15,
+      borderRadius: 12,
+      backgroundColor: isDarkMode ? '#333' : 'white',
+      marginBottom: 15,
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 1,
+      },
+      shadowOpacity: 0.1,
+      shadowRadius: 2,
+      elevation: 2,
+    },
+    section: {
+      // marginBottom: 10,
+    },
+    inputContainer: {
+      borderColor: isDarkMode ? '#555' : '#e0e0e0',
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 12,
+      minHeight: 48,
+      backgroundColor: isDarkMode ? '#444' : '#f9f9f9',
+    },
+    textInput: {
+      fontSize: 16,
+      color: isDarkMode ? 'white' : '#333',
+      flex: 1,
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+    },
+    datePickerContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      borderColor: isDarkMode ? '#555' : '#e0e0e0',
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 15,
+      backgroundColor: isDarkMode ? '#444' : '#f9f9f9',
+    },
+    datePickerText: {
+      fontSize: 16,
+      color: isDarkMode ? 'white' : '#333',
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+    },
+    radioText: {
+      fontSize: 16,
+      color: isDarkMode ? 'white' : '#333',
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+      fontWeight: '600',
+    },
+    categoryScroll: {
+      marginTop: 5,
+    },
+    categoryButton: {
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 20,
+      backgroundColor: isDarkMode ? '#555' : '#f0f0f0',
+      marginRight: 10,
+      borderWidth: 1,
+      borderColor: isDarkMode ? '#666' : '#e0e0e0',
+    },
+    selectedCategoryButton: {
+      backgroundColor: App_Primary_color,
+      borderColor: App_Primary_color,
+    },
+    customCategoryButton: {
+      backgroundColor: isDarkMode ? '#333' : '#fff',
+      borderColor: App_Primary_color,
+      borderStyle: 'dashed',
+    },
+    selectedCustomCategoryButton: {
+      backgroundColor: App_Primary_color,
+      borderColor: App_Primary_color,
+      borderStyle: 'solid',
+    },
+    categoryButtonText: {
+      fontSize: 14,
+      color: isDarkMode ? 'white' : '#666',
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+    },
+    selectedCategoryButtonText: {
+      color: 'white',
+    },
+    customCategoryButtonText: {
+      color: App_Primary_color,
+      fontWeight: '600',
+    },
+    selectedCustomCategoryButtonText: {
+      color: 'white',
+    },
+    // Campaign type styles
+    campaignTypeContainer: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 10,
+      marginTop: 5,
+    },
+    campaignTypeButton: {
+      paddingHorizontal: 13,
+      paddingVertical: 8,
+      borderRadius: 8,
+      backgroundColor: isDarkMode ? '#555' : '#f0f0f0',
+      borderWidth: 1,
+      borderColor: isDarkMode ? '#666' : '#e0e0e0',
+      minWidth: 80,
+      alignItems: 'center',
+    },
+    selectedCampaignTypeButton: {
+      backgroundColor: App_Primary_color,
+      borderColor: App_Primary_color,
+    },
+    campaignTypeButtonText: {
+      fontSize: 14,
+      color: isDarkMode ? 'white' : '#666',
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+      fontWeight: '500',
+    },
+    selectedCampaignTypeButtonText: {
+      color: 'white',
+      fontWeight: '600',
+    },
+    colorContainer: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 10,
+      marginTop: 5,
+    },
+    colorButton: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderWidth: 2,
+      borderColor: 'transparent',
+    },
+    selectedColorButton: {
+      borderColor: isDarkMode ? 'white' : '#333',
+      borderWidth: 3,
+    },
+    uploadContainer: {
+      borderWidth: 1,
+      borderColor: isDarkMode ? '#555' : '#e0e0e0',
+      borderRadius: 8,
+      paddingVertical: 30,
+      paddingHorizontal: 20,
+      alignItems: 'center',
+      backgroundColor: isDarkMode ? '#444' : '#fafafa',
+      borderStyle: 'dashed',
+    },
+    uploadIcon: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: isDarkMode ? '#333' : '#fff',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 16,
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    uploadTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: isDarkMode ? 'white' : '#333',
+      marginBottom: 8,
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+    },
+    uploadSubtitle: {
+      fontSize: 14,
+      color: isDarkMode ? '#bbb' : '#666',
+      textAlign: 'center',
+      lineHeight: 20,
+    },
+    selectedImageContainer: {
+      alignItems: 'center',
+    },
+    selectedImage: {
+      width: 80,
+      height: 80,
+      borderRadius: 8,
+      marginBottom: 10,
+    },
+    selectedImageText: {
+      fontSize: 14,
+      color: isDarkMode ? 'white' : '#333',
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+    },
+    assetImage: {
+      alignSelf: 'center',
+      height: 200,
+      width: '100%',
+      marginTop: 16,
+      marginBottom: 20,
+    },
+    submitButton: {
+      backgroundColor: App_Primary_color,
+      borderRadius: 8,
+      paddingVertical: 16,
+      alignItems: 'center',
+      marginBottom: 30,
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 4,
+    },
+    submitButtonText: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: '#fff',
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+    },
+  });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1593,6 +1595,19 @@ const styles = StyleSheet.create({
 
       {/* Header */}
       <View style={styles.header}>
+        <LinearGradient
+          colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+
+          }}
+        />
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
@@ -1604,11 +1619,11 @@ const styles = StyleSheet.create({
         <View style={styles.placeholder} />
       </View>
 
-      <KeyboardAvoidingView 
-        style={{flex: 1}} 
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView 
+        <ScrollView
           style={styles.content}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -1616,7 +1631,7 @@ const styles = StyleSheet.create({
           {/* Campaign Name */}
           <View style={styles.formSection}>
             <View style={styles.section}>
-              <Row style={{gap: 15, marginBottom: 10}}>
+              <Row style={{ gap: 15, marginBottom: 10 }}>
                 {/* <Label /> */}
                 <Text style={styles.radioText}>Campaign Name</Text>
               </Row>
@@ -1635,7 +1650,7 @@ const styles = StyleSheet.create({
           {/* Campaign Title */}
           <View style={styles.formSection}>
             <View style={styles.section}>
-              <Row style={{gap: 15, marginBottom: 10}}>
+              <Row style={{ gap: 15, marginBottom: 10 }}>
                 {/* <Label /> */}
                 <Text style={styles.radioText}>Campaign Title</Text>
               </Row>
@@ -1654,11 +1669,11 @@ const styles = StyleSheet.create({
           {/* Campaign Type Selection */}
           <View style={styles.formSection}>
             <View style={styles.section}>
-              <Row style={{gap: 15, marginBottom: 10}}>
+              <Row style={{ gap: 15, marginBottom: 10 }}>
                 {/* <Label /> */}
                 <Text style={styles.radioText}>Campaign Type</Text>
               </Row>
-              
+
               <View style={styles.campaignTypeContainer}>
                 {campaignTypes.map((type, index) => (
                   <TouchableOpacity
@@ -1684,7 +1699,7 @@ const styles = StyleSheet.create({
           {/* Start Date */}
           <View style={styles.formSection}>
             <View style={styles.section}>
-              <Row style={{gap: 15, marginBottom: 10}}>
+              <Row style={{ gap: 15, marginBottom: 10 }}>
                 {/* <Label /> */}
                 <Text style={styles.radioText}>Start Date</Text>
               </Row>
@@ -1696,7 +1711,7 @@ const styles = StyleSheet.create({
                 </Text>
                 <Icon name="calendar-today" size={20} color="#666" />
               </TouchableOpacity>
-              
+
               {showDatePicker && (
                 <DateTimePicker
                   value={startDate}
@@ -1712,7 +1727,7 @@ const styles = StyleSheet.create({
           {/* Description */}
           <View style={styles.formSection}>
             <View style={styles.section}>
-              <Row style={{gap: 15, marginBottom: 10}}>
+              <Row style={{ gap: 15, marginBottom: 10 }}>
                 {/* <Label /> */}
                 <Text style={styles.radioText}>Description</Text>
               </Row>
@@ -1732,7 +1747,7 @@ const styles = StyleSheet.create({
           {/* Description 1 */}
           <View style={styles.formSection}>
             <View style={styles.section}>
-              <Row style={{gap: 15, marginBottom: 10}}>
+              <Row style={{ gap: 15, marginBottom: 10 }}>
                 {/* <Label /> */}
                 <Text style={styles.radioText}>Expectations</Text>
               </Row>
@@ -1752,14 +1767,14 @@ const styles = StyleSheet.create({
           {/* Category Selection */}
           <View style={styles.formSection}>
             <View style={styles.section}>
-              <Row style={{gap: 15, marginBottom: 10}}>
+              <Row style={{ gap: 15, marginBottom: 10 }}>
                 {/* <Label /> */}
                 <Text style={styles.radioText}>Select Category</Text>
               </Row>
-              
+
               {/* Available Categories */}
-              <ScrollView 
-                horizontal 
+              <ScrollView
+                horizontal
                 showsHorizontalScrollIndicator={false}
                 style={styles.categoryScroll}
               >
@@ -1780,7 +1795,7 @@ const styles = StyleSheet.create({
                     </Text>
                   </TouchableOpacity>
                 ))}
-                
+
                 {/* Add Custom Category Button */}
                 <TouchableOpacity
                   style={[
@@ -1802,7 +1817,7 @@ const styles = StyleSheet.create({
 
               {/* Custom Category Input */}
               {isCustomCategory && (
-                <View style={[styles.inputContainer, {marginTop: 15}]}>
+                <View style={[styles.inputContainer, { marginTop: 15 }]}>
                   <TextInput
                     style={styles.textInput}
                     value={customCategory}
@@ -1818,7 +1833,7 @@ const styles = StyleSheet.create({
           {/* Upload Image Section */}
           <View style={styles.formSection}>
             <View style={styles.section}>
-              <Row style={{gap: 15, marginBottom: 10}}>
+              <Row style={{ gap: 15, marginBottom: 10 }}>
                 {/* <Label /> */}
                 <Text style={styles.radioText}>Upload Campaign Image</Text>
               </Row>
@@ -1828,7 +1843,7 @@ const styles = StyleSheet.create({
                 {selectedFile ? (
                   <View style={styles.selectedImageContainer}>
                     <Image
-                      source={{uri: selectedFile.uri}}
+                      source={{ uri: selectedFile.uri }}
                       style={styles.selectedImage}
                       resizeMode="cover"
                     />
@@ -1852,11 +1867,19 @@ const styles = StyleSheet.create({
           </View>
 
           {/* Submit Button */}
-          <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
+          {/* <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
             <Text style={styles.submitButtonText}>
               {isEditMode ? 'Update Campaign' : 'Create Campaign'}
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
+
+          <CustomButton
+            onPress={handleSubmit}
+            title={isEditMode ? 'Update Campaign' : 'Create Campaign'}
+            style={{
+              marginBottom:40
+            }}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

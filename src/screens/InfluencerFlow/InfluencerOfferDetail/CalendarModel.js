@@ -290,6 +290,7 @@ import {
 import { Calendar } from 'react-native-calendars';
 import { App_Primary_color, darkMode25 } from '../../../common/Colors/colors';
 import { useSelector } from 'react-redux';
+import CustomButton from '../../../components/Button';
 
 const { height: screenHeight } = Dimensions.get('window');
 
@@ -568,9 +569,16 @@ const CalendarModal = ({ isVisible, onClose, onSubmit, initialDate = new Date() 
               </ScrollView>
 
               {/* Submit Button */}
-              <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
+              {/* <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
                 <Text style={styles.submitButtonText}>Submit</Text>
-              </TouchableOpacity>
+              </TouchableOpacity> */}
+                 <CustomButton
+                title={'Next'}
+                style={{
+                  width: '90%'
+                }}
+                onPress={handleSubmit}
+              />
             </Animated.View>
           </TouchableWithoutFeedback>
         </View>

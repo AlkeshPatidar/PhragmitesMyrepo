@@ -854,6 +854,8 @@ import { ToastMsg } from '../../utils/helperFunctions'
 import { getItem, apiGet } from '../../utils/Apis'
 import { urls } from '../../utils/Apis'
 import { useSelector } from 'react-redux'
+import LinearGradient from 'react-native-linear-gradient'
+import CustomButton from '../../components/Button'
 
 const AddOffer = ({ navigation, route }) => {
   const [title, setTitle] = useState('')
@@ -1389,6 +1391,19 @@ const AddOffer = ({ navigation, route }) => {
 
       {/* Header */}
       <View style={styles.header}>
+        <LinearGradient
+          colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+
+          }}
+        />
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
@@ -1619,11 +1634,18 @@ const AddOffer = ({ navigation, route }) => {
           </View>
 
           {/* Submit Button */}
-          <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
+          {/* <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
             <Text style={styles.submitButtonText}>
               {isEditMode ? 'Update Offer' : 'Create Offer'}
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
+          <CustomButton
+          title={isEditMode ? 'Update Offer' : 'Create Offer'}
+          onPress={handleSubmit}
+          style={{
+            marginBottom:40
+          }}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
 
