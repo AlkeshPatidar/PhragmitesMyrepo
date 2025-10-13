@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import {
     View,
     Text,
@@ -15,47 +15,49 @@ import { App_Primary_color, darkMode25, white } from '../../../common/Colors/col
 import CustomText from '../../../components/TextComponent'
 import { FONTS_FAMILY } from '../../../assets/Fonts'
 import { BellIcon, Cctv, Msg, Verified } from '../../../assets/SVGs'
+import useLoader from '../../../utils/LoaderHook'
+import { apiGet } from '../../../utils/Apis'
+import urls from '../../../config/urls'
+import ManagerHomeShimmer from '../../../components/Skeleton/HomeSkeleton'
 
 const { width } = Dimensions.get('window')
 
 const EmployeeHomeScreen = ({ navigation }) => {
     const { isDarkMode } = useSelector(state => state.theme)
+    let selector = useSelector(state => state?.user?.userData);
+    if (Object.keys(selector).length != 0) {
+        selector = JSON.parse(selector);
+    }
+    const [employeeTask, setEmployeeTask] = useState([])
+    const { showLoader, hideLoader } = useLoader()
 
-    // Task data
-    const taskData = [
-        {
-            id: 1,
-            title: "Wiring Dashboard Analytics",
-            status: "In Progress",
-            priority: "High",
-            isCompleted: true,
-            progress: 85
-        },
-        {
-            id: 2,
-            title: "Wiring Dashboard Analytics",
-            status: "In Progress",
-            priority: "High",
-            isCompleted: false,
-            progress: 65
-        },
-        {
-            id: 3,
-            title: "Wiring Dashboard Analytics",
-            status: "In Progress",
-            priority: "High",
-            isCompleted: false,
-            progress: 45
-        },
-        {
-            id: 4,
-            title: "Wiring Dashboard Analytics",
-            status: "In Progress",
-            priority: "High",
-            isCompleted: false,
-            progress: 75
-        },
-    ]
+    const [loading, setLoading] = useState(true);
+
+
+    useEffect(() => {
+        fetchEmployeeTask();
+    }, []);
+
+    const fetchEmployeeTask = async () => {
+        try {
+            setLoading(true);
+            const response = await apiGet(
+                urls.getAllEmployeeTask
+            );
+            if (response?.data) {
+                setEmployeeTask(response.data);
+                // console.log('ManagerTask:::::::', response?.data);
+
+            }
+            setLoading(false);
+
+        } catch (error) {
+            setLoading(false);
+
+            console.error('Error fetching notifications:', error);
+        }
+    };
+
 
     const styles = StyleSheet.create({
         container: {
@@ -300,50 +302,56 @@ const EmployeeHomeScreen = ({ navigation }) => {
 
     })
 
+    if (loading) {
+        return <ManagerHomeShimmer />;
+    }
+
     const renderTaskItem = ({ item, index }) => (
-        <View style={styles.taskCard}>
+        <TouchableOpacity style={styles.taskCard}
+            onPress={() => navigation.navigate('TaskDetails', { id: item?._id })}
+        >
             <View style={styles.taskHeader}>
                 <View style={styles.taskIcon}>
                     <Text style={{ color: white, fontSize: 16 }}>⚡</Text>
                 </View>
                 <CustomText style={styles.taskTitle}>
-                    {item.title}
+                    {item?.TaskTitle}
                 </CustomText>
-                <View style={[
+                {item.Status == 'Completed' && <View style={[
                     styles.checkbox,
-                    item.isCompleted ? styles.checkboxCompleted : styles.checkboxUncompleted
+                    item.Status == 'Completed' ? styles.checkboxCompleted : styles.checkboxUncompleted
                 ]}>
-                    {item.isCompleted && (
-                        <Text style={{ color: white, fontSize: 14 }}>✓</Text>
+                    {item.Status == 'Completed' && (
+                        <Text style={{ color: 'white', fontSize: 14 }}>✓</Text>
                     )}
-                </View>
+                </View>}
             </View>
 
             <View style={styles.taskMeta}>
                 <View style={styles.statusBadge}>
                     <View style={styles.statusDot} />
                     <CustomText style={styles.statusText}>
-                        {item.status}
+                        {item?.Status}
                     </CustomText>
                 </View>
                 <View style={styles.priorityBadge}>
                     <CustomText style={styles.priorityText}>
-                        🏃 {item.priority}
+                        🏃 {item?.Priority}
                     </CustomText>
                 </View>
             </View>
 
             <View style={styles.progressContainer}>
-                <View style={styles.progressBar}>
+                {/* <View style={styles.progressBar}>
                     <View
                         style={[
                             styles.progressFill,
                             { width: `${item.progress}%` }
                         ]}
                     />
-                </View>
+                </View> */}
             </View>
-        </View>
+        </TouchableOpacity>
     )
 
     return (
@@ -361,20 +369,20 @@ const EmployeeHomeScreen = ({ navigation }) => {
                 <View style={styles.userInfo}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                         <CustomText style={styles.userName}>
-                            Tonald Drump
+                            {selector?.Name}
                         </CustomText>
                         <Verified />
                     </View>
                     <CustomText style={styles.userRole}>
-                        Junior Full Stack Developer
+                        {selector?.JobRole}
                     </CustomText>
                 </View>
                 <View style={styles.headerIcons}>
-                    <TouchableOpacity style={styles.iconButton}>
+                    {/* <TouchableOpacity style={styles.iconButton}>
                         <Msg />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                     <TouchableOpacity style={styles.iconButton}
-                    onPress={()=>navigation.navigate('Notification')}
+                        onPress={() => navigation.navigate('Notification')}
                     >
                         <BellIcon />
                     </TouchableOpacity>
@@ -382,8 +390,8 @@ const EmployeeHomeScreen = ({ navigation }) => {
             </View>
 
             <FlatList
-                data={taskData}
-                keyExtractor={(item) => item.id.toString()}
+                data={employeeTask}
+                keyExtractor={(item) => item?._id.toString()}
                 showsVerticalScrollIndicator={false}
                 ListHeaderComponent={() => (
                     <>
@@ -409,7 +417,7 @@ const EmployeeHomeScreen = ({ navigation }) => {
                                 </CustomText>
                                 <View style={styles.taskCount}>
                                     <CustomText style={styles.taskCountText}>
-                                        {taskData.length}
+                                        {employeeTask?.length}
                                     </CustomText>
                                 </View>
                             </View>

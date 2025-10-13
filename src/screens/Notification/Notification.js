@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -14,66 +14,90 @@ import CustomText from '../../components/TextComponent';
 import { useSelector } from 'react-redux';
 import CommonSimpleHeader from '../../components/CommonSImpleHeader';
 import { NotificationPageIcon } from '../../assets/SVGs';
+import { apiGet } from '../../utils/Apis';
+import urls from '../../config/urls';
+import useLoader from '../../utils/LoaderHook';
+import { useLoginCheck } from '../../utils/Context';
+import NotificationShimmer from '../../components/Skeleton/NotificationShimmer';
 
 const Notification = ({ navigation }) => {
   const { isDarkMode } = useSelector(state => state.theme);
+  const { showLoader, hideLoader } = useLoader();
+  const { loggedInby, setloggedInby } = useLoginCheck();
+  const [notification, setNotification] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Static notification data
-  const notifications = [
-    {
-      id: 1,
-      title: 'New Task Assigned to You!',
-      description: 'You have new task in the current new design. We have to new check new task. ',
-      time: '09:10',
-      icon: '📋',
-      iconBg: '#E8E5FF',
-      type: 'task'
-    },
-    {
-      id: 2,
-      title: 'Expense has been approved!',
-      description: 'Your expense request has been approved by admin. ',
-      time: '09:10',
-      icon: '✅',
-      iconBg: '#E8F5E8',
-      type: 'expense'
-    },
-    {
-      id: 3,
-      title: 'You have invited in meeting!',
-      description: 'You have been invited to a meeting.',
-      time: '09:10',
-      icon: '👥',
-      iconBg: '#E5F3FF',
-      type: 'meeting'
+  useEffect(() => {
+    fetchNotification();
+  }, []);
+
+  const fetchNotification = async () => {
+    try {
+      setLoading(true);
+      const response = await apiGet(
+        loggedInby == 'Employee' 
+          ? urls?.getEmployeeNotification 
+          : urls?.getManagerNotification
+      );
+      if (response?.data) {
+        setNotification(response.data);
+      }
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      console.error('Error fetching notifications:', error);
     }
-  ];
+  };
 
-  const NotificationCard = ({ item }) => (
-    <TouchableOpacity style={styles.notificationCard}>
-      <View style={styles.cardContent}>
-        {/* <View style={[styles.iconContainer, { backgroundColor: item.iconBg }]}>
-          <Text style={styles.iconText}>{item.icon}</Text>
-        </View> */}
-        <NotificationPageIcon />
+  // Helper function to format date/time
+  const formatTime = (dateString) => {
+    const date = new Date(dateString);
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
+  };
 
-        <View style={styles.contentContainer}>
-          <View style={styles.headerRow}>
-            <CustomText style={styles.notificationTitle} numberOfLines={1}>
-              {item.title}
-            </CustomText>
-            <CustomText style={styles.timeText}>
-              {item.time}
+  // Helper function to get icon based on notification type
+  const getIconForNotification = (heading) => {
+    if (heading.toLowerCase().includes('task')) {
+      return { icon: '📋', bg: '#E8E5FF' };
+    } else if (heading.toLowerCase().includes('expense')) {
+      return { icon: '✅', bg: '#E8F5E8' };
+    } else if (heading.toLowerCase().includes('meeting')) {
+      return { icon: '👥', bg: '#E5F3FF' };
+    } else if (heading.toLowerCase().includes('leave')) {
+      return { icon: '🏖️', bg: '#FFF4E5' };
+    } else {
+      return { icon: '🔔', bg: '#F3F4F6' };
+    }
+  };
+
+  const NotificationCard = ({ item }) => {
+    const iconData = getIconForNotification(item.Heading);
+    
+    return (
+      <TouchableOpacity style={styles.notificationCard}>
+        <View style={styles.cardContent}>
+          <NotificationPageIcon />
+
+          <View style={styles.contentContainer}>
+            <View style={styles.headerRow}>
+              <CustomText style={styles.notificationTitle} numberOfLines={1}>
+                {item.Heading}
+              </CustomText>
+              <CustomText style={styles.timeText}>
+                {formatTime(item.createdAt)}
+              </CustomText>
+            </View>
+
+            <CustomText style={styles.notificationDescription} numberOfLines={3}>
+              {item.Text}
             </CustomText>
           </View>
-
-          <CustomText style={styles.notificationDescription} numberOfLines={3}>
-            {item.description}
-          </CustomText>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   const styles = StyleSheet.create({
     container: {
@@ -88,7 +112,7 @@ const Notification = ({ navigation }) => {
     notificationCard: {
       backgroundColor: isDarkMode ? '#333' : white,
       borderRadius: 12,
-      // marginBottom: 12,
+      marginBottom: 12,
       padding: 10,
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
@@ -167,34 +191,41 @@ const Notification = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar backgroundColor={white} barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-
-      <CommonSimpleHeader title="Notification"
-        navigation={navigation}
-
+      <StatusBar 
+        backgroundColor={white} 
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'} 
       />
 
-      <ScrollView
-        style={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
-      >
-        {notifications.length > 0 ? (
-          notifications.map((item) => (
-            <NotificationCard key={item.id} item={item} />
-          ))
-        ) : (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyIcon}>🔔</Text>
-            <CustomText style={styles.emptyTitle}>
-              No Notifications
-            </CustomText>
-            <CustomText style={styles.emptyDescription}>
-              You're all caught up! New notifications will appear here when they arrive.
-            </CustomText>
-          </View>
-        )}
-      </ScrollView>
+      <CommonSimpleHeader 
+        title="Notification"
+        navigation={navigation}
+      />
+
+      {loading ? (
+        <NotificationShimmer />
+      ) : (
+        <ScrollView
+          style={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 20 }}
+        >
+          {notification?.length > 0 ? (
+            notification?.map((item) => (
+              <NotificationCard key={item._id} item={item} />
+            ))
+          ) : (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyIcon}>🔔</Text>
+              <CustomText style={styles.emptyTitle}>
+                No Notifications
+              </CustomText>
+              <CustomText style={styles.emptyDescription}>
+                You're all caught up! New notifications will appear here when they arrive.
+              </CustomText>
+            </View>
+          )}
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 };

@@ -9,7 +9,9 @@ function CommonSimpleHeader({ title,
     return (
         <View style={styles.header}>
             <TouchableOpacity style={{
-                backgroundColor: '#F4F3FF',
+                // backgroundColor: '#F4F3FF',
+                backgroundColor: 'white',
+                // backgroundColor:''
                 padding: 10,
                 borderRadius: 100,
                 alignItems: 'center',
@@ -29,7 +31,9 @@ const styles = StyleSheet.create({
         padding: 16,
         borderBottomWidth: 1,
         borderBottomColor: '#eee',
-        backgroundColor: '#fafafa',
+        // backgroundColor: '#fafafa',
+        backgroundColor: 'white',
+
         flexDirection: 'row',
         gap: 40,
         alignItems: 'center'

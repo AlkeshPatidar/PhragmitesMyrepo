@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     View,
     Text,
@@ -14,61 +14,69 @@ import CustomText from '../../../components/TextComponent';
 import { useSelector } from 'react-redux';
 import CommonSimpleHeader from '../../../components/CommonSImpleHeader';
 import { NotificationPageIcon } from '../../../assets/SVGs';
+import useLoader from '../../../utils/LoaderHook';
+import { apiGet } from '../../../utils/Apis';
+import urls from '../../../config/urls';
+import CustomButton from '../../../components/Button';
+import { useIsFocused } from '@react-navigation/native';
+import NotificationShimmer from '../../../components/Skeleton/NotificationShimmer';
 
 const AllEmployees = ({ navigation }) => {
     const { isDarkMode } = useSelector(state => state.theme);
+    const [managerAllManagrsEmployee, setManagersEmployee] = useState([]);
+    const { showLoader, hideLoader } = useLoader()
+    const isFocused = useIsFocused()
+    const [loading, setLoading] = useState(true);
 
-    // Static notification data
-    const notifications = [
-        {
-            id: 1,
-            title: 'Alicia Rochefort',
-            description: 'You have new task in the current new design. We have to new check new task. ',
-            time: '09:10',
-            icon: '📋',
-            iconBg: '#E8E5FF',
-            type: 'task'
-        },
-        {
-            id: 2,
-            title: 'Alicia Rochefort',
-            description: 'Your expense request has been approved by admin. ',
-            time: '09:10',
-            icon: '✅',
-            iconBg: '#E8F5E8',
-            type: 'expense'
-        },
-        {
-            id: 3,
-            title: 'Alicia Rochefort',
-            description: 'You have been invited to a meeting.',
-            time: '09:10',
-            icon: '👥',
-            iconBg: '#E5F3FF',
-            type: 'meeting'
+    useEffect(() => {
+        fetchManagerEmployees();
+    }, [isFocused]);
+
+    const fetchManagerEmployees = async () => {
+        try {
+            setLoading(true);
+            const response = await apiGet(
+                urls.getAllManagersEmployees
+            );
+            if (response?.data) {
+                setManagersEmployee(response.data);
+                // console.log('ManagerTask:::::::', response?.data);
+
+            }
+
+            setLoading(false);
+        } catch (error) {
+            setLoading(false);
+            console.error('Error fetching Employees:', error);
         }
-    ];
+    };
+
+
+
 
     const EmployeesCard = ({ item }) => (
-        <TouchableOpacity style={styles.notificationCard}>
+        <TouchableOpacity style={styles.notificationCard}
+            onPress={() => navigation.navigate('EmployeeDetail', { employeeData: item })}
+        >
             <View style={styles.cardContent}>
-                {/* <View style={[styles.iconContainer, { backgroundColor: item.iconBg }]}>
-          <Text style={styles.iconText}>{item.icon}</Text>
-        </View> */}
+
                 <NotificationPageIcon />
 
                 <View style={styles.contentContainer}>
                     <View style={styles.headerRow}>
                         <CustomText style={styles.notificationTitle} numberOfLines={1}>
-                            {item.title}
+                            {item?.Name}
                         </CustomText>
                         <CustomText style={styles.timeText}>
-                            {item.time}
+                            {item?.DateOfJoining}
                         </CustomText>
                     </View>
 
                     <CustomText style={styles.notificationDescription} numberOfLines={3}>
-                        {'Alicia@gmail.com1'}
+                        {item?.Email}
+                    </CustomText>
+                    <CustomText style={styles.timeText}>
+                        {item.JobRole}
                     </CustomText>
                 </View>
             </View>
@@ -131,7 +139,7 @@ const AllEmployees = ({ navigation }) => {
         timeText: {
             fontSize: 12,
             fontFamily: FONTS_FAMILY.Poppins_Regular,
-            color: isDarkMode ? '#9CA3AF' : '#6B7280',
+            color: App_Primary_color,
         },
         notificationDescription: {
             fontSize: 12,
@@ -172,28 +180,46 @@ const AllEmployees = ({ navigation }) => {
             <CommonSimpleHeader title="All Employees"
                 navigation={navigation}
             />
-
-            <ScrollView
-                style={styles.contentContainer}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 20 }}
-            >
-                {notifications.length > 0 ? (
-                    notifications.map((item) => (
-                        <EmployeesCard key={item.id} item={item} />
-                    ))
+            {
+                loading ? (
+                    <NotificationShimmer />
                 ) : (
-                    <View style={styles.emptyContainer}>
-                        <Text style={styles.emptyIcon}>🔔</Text>
-                        <CustomText style={styles.emptyTitle}>
-                            No Notifications
-                        </CustomText>
-                        <CustomText style={styles.emptyDescription}>
-                            You're all caught up! New notifications will appear here when they arrive.
-                        </CustomText>
-                    </View>
-                )}
-            </ScrollView>
+
+                    <ScrollView
+                        style={styles.contentContainer}
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={{ paddingBottom: 20 }}
+                    >
+                        {managerAllManagrsEmployee.length > 0 ? (
+                            managerAllManagrsEmployee.map((item) => (
+                                <EmployeesCard key={item.id} item={item} />
+                            ))
+                        ) : (
+                            <View style={styles.emptyContainer}>
+                                <Text style={styles.emptyIcon}>🔔</Text>
+                                <CustomText style={styles.emptyTitle}>
+                                    No Employees
+                                </CustomText>
+                                <CustomText style={styles.emptyDescription}>
+                                    You're all caught up! New Employees will appear here when they arrive.
+                                </CustomText>
+                            </View>
+                        )}
+                    </ScrollView>
+                )
+            }
+
+
+            <CustomButton
+                title={'Add Employee'}
+                style={{
+                    position: 'absolute',
+                    bottom: 10,
+                    width: 200,
+                    right: 10
+                }}
+                onPress={() => navigation.navigate('AddEmployee')}
+            />
         </SafeAreaView>
     );
 };

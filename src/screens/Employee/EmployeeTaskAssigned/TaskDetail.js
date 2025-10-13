@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   View, 
   StyleSheet, 
@@ -15,39 +15,47 @@ import CustomText from "../../../components/TextComponent";
 import { white, font_gray } from "../../../common/Colors/colors";
 import { FONTS_FAMILY } from "../../../assets/Fonts";
 import SpaceBetweenRow from '../../../components/wrapper/spacebetween';
+import useLoader from '../../../utils/LoaderHook';
+import { apiGet } from '../../../utils/Apis';
+import urls from '../../../config/urls';
+import ManagerTaskDetailShimmer from '../../../components/Skeleton/TaskDetailShimmer';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-const TaskDetails = ({ navigation, route }) => {
+const ManagerTaskDetails = ({ navigation, route }) => {
   const { isDarkMode } = useSelector(state => state.theme);
   const carouselRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const { showLoader, hideLoader } = useLoader();
+  const [loading, setLoading] = useState(true);
+  const [taskDetail, setTaskDetail] = useState(null);
 
-  // Sample carousel data - replace with actual data from props/API
-  const carouselData = [
-    {
-      id: 1,
-      image: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=300&fit=crop'
-    },
-    {
-      id: 2,
-      image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop'
-    },
-    {
-      id: 3,
-      image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=300&fit=crop'
+  useEffect(() => {
+    getTaskDetail();
+  }, []);
+
+  const getTaskDetail = async () => {
+    try {
+      setLoading(true);
+      const res = await apiGet(`${urls.getEmployeeTaskDetail}/${route?.params?.id}`);
+      setTaskDetail(res?.data);
+      console.log('Task Details::::', res.data);
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      console.error('Error fetching task details:', error);
     }
-  ];
+  };
 
   const renderCarouselItem = ({ item }) => (
     <View style={styles.carouselItem}>
-      <Image source={{ uri: item.image }} style={styles.carouselImage} />
+      <Image source={{ uri: item }} style={styles.carouselImage} />
     </View>
   );
 
   const StatusBadge = ({ status }) => {
     const getStatusStyle = () => {
-      switch (status.toLowerCase()) {
+      switch (status?.toLowerCase()) {
         case 'in progress':
           return { backgroundColor: '#FEF3C7', color: '#D97706' };
         case 'completed':
@@ -70,7 +78,7 @@ const TaskDetails = ({ navigation, route }) => {
 
   const PriorityBadge = ({ priority }) => {
     const getPriorityStyle = () => {
-      switch (priority.toLowerCase()) {
+      switch (priority?.toLowerCase()) {
         case 'high':
           return { backgroundColor: '#FEE2E2', color: '#DC2626' };
         case 'medium':
@@ -99,7 +107,7 @@ const TaskDetails = ({ navigation, route }) => {
       <View>
         <CustomText style={styles.difficultyLabel}>Difficulty</CustomText>
         <CustomText style={styles.difficultyText}>{difficulty}</CustomText>
-        <CustomText style={styles.timeframeText}>{timeframe}</CustomText>
+        {timeframe && <CustomText style={styles.timeframeText}>{timeframe}</CustomText>}
       </View>
     </View>
   );
@@ -136,8 +144,6 @@ const TaskDetails = ({ navigation, route }) => {
     },
     taskHeader: {
       marginBottom: 16,
-    //   flexDirection:'row',
-    //   justifyContent:'space-between'
     },
     taskTitle: {
       fontSize: 13,
@@ -291,102 +297,101 @@ const TaskDetails = ({ navigation, route }) => {
     }
   });
 
-  // Sample task data - replace with actual data from props/route params
-  const taskData = {
-    title: 'Wiring Dashboard Analytics',
-    date: 'Created 27 Sept 2024',
-    status: 'In Progress',
-    description: 'Create on boarding page based on pic, pixel perfect, with the user story of i want to know what kind of apps is this so i need to view onboarding screen to leverage my knowledge so that i know what kind of apps is this',
-    priority: 'High',
-    difficulty: 'Very Easy (Less Than a Day)',
-    assignee: {
-      name: 'Alice',
-      role: 'Sr Front End Developer',
-      avatar: null
-    }
-  };
-
   return (
     <View style={styles.container}>
       <StatusBar
         backgroundColor={white}
         barStyle={'dark-content'}
       />
-      <CommonSimpleHeader title={'Task Details'}
-      navigation={navigation}
+      <CommonSimpleHeader 
+        title={'Task Details'}
+        navigation={navigation}
       />
       
-      <ScrollView style={styles.contentContainer}>
-        <SpaceBetweenRow>
-        <View style={styles.taskHeader}>
-          <CustomText style={styles.taskTitle}>
-            {taskData.title}
-          </CustomText>
-          <CustomText style={styles.taskDate}>
-            {taskData.date}
-          </CustomText>
-        </View>
+      {loading ? (
+        <ManagerTaskDetailShimmer />
+      ) : (
+        <ScrollView style={styles.contentContainer}>
+          {taskDetail && (
+            <>
+              <SpaceBetweenRow>
+                <View style={styles.taskHeader}>
+                  <CustomText style={styles.taskTitle}>
+                    {taskDetail?.TaskTitle}
+                  </CustomText>
+                  <CustomText style={styles.taskDate}>
+                    Created {new Date(taskDetail?.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </CustomText>
+                </View>
 
-        <View style={styles.statusContainer}>
-          <StatusBadge status={taskData.status} />
-        </View>
-        </SpaceBetweenRow>
+                <View style={styles.statusContainer}>
+                  <StatusBadge status={taskDetail?.Status} />
+                </View>
+              </SpaceBetweenRow>
 
+              {taskDetail?.Attechment && taskDetail?.Attechment.length > 0 && (
+                <View style={styles.carouselContainer}>
+                  <Carousel
+                    ref={carouselRef}
+                    data={taskDetail?.Attechment}
+                    renderItem={renderCarouselItem}
+                    sliderWidth={screenWidth - 64}
+                    itemWidth={screenWidth - 64}
+                    onSnapToItem={setActiveSlide}
+                    autoplay={true}
+                    loop={true}
+                  />
+                  <Pagination
+                    dotsLength={taskDetail?.Attechment?.length}
+                    activeDotIndex={activeSlide}
+                    containerStyle={styles.paginationContainer}
+                    dotStyle={styles.dotStyle}
+                    inactiveDotStyle={styles.inactiveDotStyle}
+                    inactiveDotOpacity={0.4}
+                    inactiveDotScale={0.8}
+                  />
+                </View>
+              )}
 
-        <View style={styles.carouselContainer}>
-          <Carousel
-            ref={carouselRef}
-            data={carouselData}
-            renderItem={renderCarouselItem}
-            sliderWidth={screenWidth - 64}
-            itemWidth={screenWidth - 64}
-            onSnapToItem={setActiveSlide}
-            autoplay={true}
-            loop={true}
-          />
-          <Pagination
-            dotsLength={carouselData.length}
-            activeDotIndex={activeSlide}
-            containerStyle={styles.paginationContainer}
-            dotStyle={styles.dotStyle}
-            inactiveDotStyle={styles.inactiveDotStyle}
-            inactiveDotOpacity={0.4}
-            inactiveDotScale={0.8}
-          />
-        </View>
+              <View style={styles.sectionContainer}>
+                <CustomText style={styles.sectionTitle}>
+                  Description
+                </CustomText>
+                <CustomText style={styles.descriptionText}>
+                  {taskDetail?.TaskDescription}
+                </CustomText>
+              </View>
 
-        <View style={styles.sectionContainer}>
-          <CustomText style={styles.sectionTitle}>
-            Description
-          </CustomText>
-          <CustomText style={styles.descriptionText}>
-            {taskData.description}
-          </CustomText>
-        </View>
+              <View style={styles.metaContainer}>
+                <View style={styles.priorityContainer}>
+                  <CustomText style={styles.priorityLabel}>
+                    Priority
+                  </CustomText>
+                  <PriorityBadge priority={taskDetail?.Priority} />
+                </View>
+                
+                <DifficultyIndicator 
+                  difficulty={taskDetail?.Difficulty}
+                  timeframe=""
+                />
+              </View>
 
-        <View style={styles.metaContainer}>
-          <View style={styles.priorityContainer}>
-            <CustomText style={styles.priorityLabel}>
-              Priority
-            </CustomText>
-            <PriorityBadge priority={taskData.priority} />
-          </View>
-          
-          <DifficultyIndicator 
-            difficulty={taskData.difficulty.split(' (')[0]}
-            timeframe={`(${taskData.difficulty.split('(')[1]}`}
-          />
-        </View>
-
-        <View style={styles.sectionContainer}>
-          <CustomText style={styles.sectionTitle}>
-            Assignee
-          </CustomText>
-          <AssigneeCard assignee={taskData.assignee} />
-        </View>
-      </ScrollView>
+              <View style={styles.sectionContainer}>
+                <CustomText style={styles.sectionTitle}>
+                  Assignee
+                </CustomText>
+                <AssigneeCard assignee={{
+                  name: taskDetail?.Employee?.Name,
+                  role: taskDetail?.Employee?.JobRole,
+                  avatar: null
+                }} />
+              </View>
+            </>
+          )}
+        </ScrollView>
+      )}
     </View>
   );
 };
 
-export default TaskDetails;
+export default ManagerTaskDetails;

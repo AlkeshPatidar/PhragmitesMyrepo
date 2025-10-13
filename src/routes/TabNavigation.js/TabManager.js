@@ -17,6 +17,7 @@ import ReportsScreen from '../../screens/Employee/EmployeeReport/EmployeeReport'
 import ProfileScreen from '../../screens/Profile/Profile'
 import ManagerHomeScreen from '../../screens/Manager/ManagerHome/ManagerHome'
 import ManagerTaskAssigned from '../../screens/Manager/ManagerTask/ManagerTaskt'
+import ManagerAttendanceScreen from '../../screens/Manager/ManagerAttendance/ManagerAttendance'
 
 
 const Tab = createBottomTabNavigator()
@@ -107,9 +108,9 @@ function TabNavigationManager() {
             ),
         }}
       />
-      <Tab.Screen
+      {/* <Tab.Screen
         name='attance'
-        component={EmployeeAttendanceScreen}
+        component={ManagerAttendanceScreen}
         options={{
           tabBarLabel: () => <></>,
           tabBarIcon: ({ focused }) =>
@@ -152,8 +153,8 @@ function TabNavigationManager() {
               </View>
             ),
         }}
-      />
-      <Tab.Screen
+      /> */}
+      {/* <Tab.Screen
         name='Task'
         component={ManagerTaskAssigned}
         options={{
@@ -199,9 +200,9 @@ function TabNavigationManager() {
               </View>
             ),
         }}
-      />
+      /> */}
 
-      <Tab.Screen
+      {/* <Tab.Screen
         name='Report'
         component={ReportsScreen}
         options={{
@@ -245,7 +246,7 @@ function TabNavigationManager() {
               </View>
             ),
         }}
-      />
+      /> */}
 
       <Tab.Screen
         name='Profile'

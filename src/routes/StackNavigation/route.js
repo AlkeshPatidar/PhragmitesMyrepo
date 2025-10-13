@@ -22,6 +22,11 @@ import Notification from '../../screens/Notification/Notification';
 import AllEmployees from '../../screens/Manager/Employees/AllEmployees';
 import AllMyTasks from '../../screens/Employee/EmployeeTaskAssigned/AllmyTasks';
 import CreateTask from '../../screens/Employee/EmployeeTaskAssigned/CreateTask';
+import EmployeeDetail from '../../screens/Manager/Employees/EmployeeDetail';
+import AddEmployee from '../../screens/Manager/Employees/AddEmployee';
+import AddUpdateTask from '../../screens/Manager/Employees/AddUpdateEmployeeTask';
+import EditProfile from '../../screens/Profile/EditProfile';
+import FAQHelpScreen from '../../screens/StaticScreens/Faq';
 // import HomeScreen from '../../screens/Home/Home';
 // import ProductDetail from '../../screens/Home/ProductDetail';
 // import CartScreen from '../../screens/Cart/Cart';
@@ -76,6 +81,18 @@ const StackNavigation = () => {
         <Stack.Screen name={'ManagerTaskDetails'} component={ManagerTaskDetails} />
         <Stack.Screen name={'Notification'} component={Notification} />
         <Stack.Screen name={'AllEmployees'} component={AllEmployees} />
+        <Stack.Screen name={'EmployeeDetail'} component={EmployeeDetail} />
+        <Stack.Screen name={'AddEmployee'} component={AddEmployee} />
+        <Stack.Screen name={'AddUpdateTask'} component={AddUpdateTask} />
+
+        <Stack.Screen name={'EditProfile'} component={EditProfile} />
+        <Stack.Screen name={'FAQHelpScreen'} component={FAQHelpScreen} />
+
+
+
+
+        
+
         <Stack.Screen name={'AllTasks'} component={AllMyTasks} />
         <Stack.Screen name={'CreateTask'} component={CreateTask} />
 

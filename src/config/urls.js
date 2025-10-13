@@ -1,39 +1,48 @@
 export default {
-  InfluencerLogin: '/api/influencer/InfluencerLogin',
-  brandLogin: '/api/brand/BrandLogin',
-  InfluencerForgotPassword: '/api/influencer/UpdateInfluencerPassword',
-  brandForgotPassword: '/api/brand/UpdateBrandPassword',
-  getInfluencerProfile: '/api/influencer/GetInfluencerProfile',
-  getBrandProfile: '/api/brand/GetBrandProfile',
-  InfluencerSignUp: '/api/influencer/InfluencerSignup',
-  BrandsSignUp: '/api/brand/BrandSignup',
-  getAllInfluencersBrands: '/api/influencer/GetAllBrands',
-  getAllOffersInfluencer: '/api/influencer/GetAllOffers',
-  getAbrand: '/api/admin/GetABrand',
+  // EmployeEndpoints
+  employeeLogin: '/api/employee/Login',
+  getEmployeProfile: '/api/employee/GetEmployeeProfile',
+  getEmployeeNotification:'/api/employee/GetAllNotification',
+  employeeEditProfile:'/api/employee/UpdateProfile',
+  getAllEmployeeTask:'/api/employee/GetMyAllTask',
+  getEmployeeTaskDetail:'/api/employee/GetATask',
 
-  getAllCampaignsOfABrandInfluencer: '/api/influencer/AllCampaignOfaBrand',
-  getAllOffersOfACampaignInfluncer: '/api/influencer/GetAllOffersofACampaign',
-  createCollabrationOfInfluencer: '/api/influencer/CreateCollaborationRequest',
-  LatestBrand:'/api/influencer/GetLatestBrand',
-  HottestCamp:'/api/influencer/GetAllHottestCampaign',
-  fastFavourite:'/api/influencer/GetAllFastFavoriteCampaign',
-  mesageListOfInluencer:'/api/influencer/GetAllContactOfInfluencer',
-  influencerOfferDetail:'/api/influencer/GetAOfferDetail',
-  influencerNotification:'/api/influencer/GetInfluencerNotification',
-  completedCollabrationReqInfluencer:'/api/influencer/GetAllMyCompletedCollaborationRequest',
- AllCollabrationReqInfluencer:'/api/influencer/GetAllMyCollaborationRequest',
- cancelledCollabrationReqInfluencer:'/api/influencer/GetAllMyPendingCollaborationRequest',
+  getEmployeeAllOrder:'/api/employee/GetMyOrder',
+  getEmployeePendingOrder:'/api/employee/GetMyNotPickedOrder',
+  getEmployeeIntransitOrder:'/api/employee/GetMyInTransitOrder',
+  getEmployeeDeliverdedOrder:'/api/employee/GetMyDeliveredOrder',
+  markInTransit:'/api/employee/MakeOrderInTransit',
+  markDelivered:'/api/employee/MakeOrderDelivered',
+  submitOrder:'/api/employee/SubmitOrder',
+  getAnalytics:'/api/employee/GetWorkingPeriod?year=2025',
+  getEmployeeReport:'/api/employee/GetWeeklyReportFromAttendance?month=10&year=2025',
 
+  getEmployeeProgressTask:'/api/employee/GetAllMyInProgressTask',
+  getEmployeePendingTask:'/api/employee/GetAllMyPendingTask',
+  getEmployeeCompletedTask:'/api/employee/GetAllMyCompletedTask',
+
+  
 
 
-  // brands
-  brandsGetAllMyCampaigns: '/api/brand/GetAllMyCampaign',
-  getAllMyCompletedCampaigns: '/api/brand/GetAllMyCampaign',
-  getAllMyCancelledCamaigns: '/api/brand/GetAllMyCancelledCampaign',
-  getAllInfluencers: '/api/admin/GetAllInfluencer',
-  mesageListOfBrand:'/api/brand/GetAllContactOfBrand',
-  brandNotification:'/api/brand/GetBrandNotification',
-getBrandCampaignDetail:'/api/brand/GetCampaigndetail'
+
+
+  //  ManagerEndpoints
+  managerLogin: '/api/manager/Login',
+  getManagerProfile: '/api/manager/GetProfile',
+  getManagerNotification:'/api/manager/GetAllNotification',
+  getManagerTask:'/api/manager/GetAllMyTask',
+  getAllManagersEmployees:'/api/manager/GetAllMyEmployee',
+  getAEmployeeTask:'/api/manager/GetAEmployeeAllTask',
+  addEmployee:'/api/manager/AddEmployee',
+  updateEmployee:'/api/manager/UpdateEmployee',
+  getManagerTaskDetail:'/api/manager/GetATask',
+  addEmployeeTask:'/api/manager/AddEmployeeTask',
+  updateEmployeeTask:'/api/manager/UpdateTask',
+  deleteTask:'/api/manager/DeleteTask',
+  managerEditProfile:'/api/manager/UpdateProfile'
+
+
+
 
 
 

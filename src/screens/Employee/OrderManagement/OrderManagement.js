@@ -1,61 +1,187 @@
-import { FlatList, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { FlatList, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import CommonSimpleHeader from "../../../components/CommonSImpleHeader";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import color, { App_Primary_color, white } from "../../../common/Colors/colors";
 import { FONTS_FAMILY } from "../../../assets/Fonts";
 import CustomText from "../../../components/TextComponent";
 import { Reciept } from "../../../assets/SVGs";
 import CustomButton from "../../../components/Button";
+import urls from "../../../config/urls";
+import { apiGet, apiPut } from "../../../utils/Apis";
+import OrderManagementShimmer from "../../../components/Skeleton/OrderManagementSHimmer";
+
 
 const OrderManagement = ({ navigation }) => {
 
     const { isDarkMode } = useSelector(state => state.theme)
-    const [selectedTab, setSelectedTab] = useState('Review')
+    const [loading, setLoading] = useState(true)
+    const [selectedTab, setSelectedTab] = useState('All')
+    const [orderData, setOrderData] = useState([])
+    const [tabCounts, setTabCounts] = useState({
+        All: 0,
+        Pending: 0,
+        'In-Transit': 0,
+        Delivered: 0
+    })
 
-    // Tab data
+    // Tab data with dynamic counts
     const tabs = [
-        { name: 'Review', count: 3 },
-        { name: 'Approved', count: 2 },
-        { name: 'Rejected', count: 2 }
+        { name: 'All', count: tabCounts.All, status: '' },
+        { name: 'Pending', count: tabCounts.Pending, status: 'NotPicked' },
+        { name: 'In-Transit', count: tabCounts['In-Transit'], status: 'InTransit' },
+        { name: 'Delivered', count: tabCounts.Delivered, status: 'Delivered' }
     ]
 
-    // Task data
-    const taskData = [
-        {
-            id: 1,
-            title: "Wiring Dashboard Analytics",
-            status: "In Progress",
-            priority: "High",
-            isCompleted: true,
-            progress: 85
-        },
-        {
-            id: 2,
-            title: "Wiring Dashboard Analytics",
-            status: "In Progress",
-            priority: "High",
-            isCompleted: false,
-            progress: 65
-        },
-        {
-            id: 3,
-            title: "Wiring Dashboard Analytics",
-            status: "In Progress",
-            priority: "High",
-            isCompleted: false,
-            progress: 45
-        },
-        {
-            id: 4,
-            title: "Wiring Dashboard Analytics",
-            status: "In Progress",
-            priority: "High",
-            isCompleted: false,
-            progress: 75
-        },
-    ]
+    // Get orders on component mount
+    useEffect(() => {
+        getOrders('All', '')
+    }, [])
 
+    // Get orders when tab changes
+    useEffect(() => {
+        const currentTab = tabs.find(tab => tab.name === selectedTab)
+        if (currentTab) {
+            getOrders(selectedTab, currentTab.status)
+        }
+    }, [selectedTab])
+
+    
+    const getCurrentTime = () => {
+        const now = new Date()
+        let hours = now.getHours()
+        const minutes = now.getMinutes()
+        const ampm = hours >= 12 ? 'PM' : 'AM'
+        
+        hours = hours % 12
+        hours = hours ? hours : 12 // 0 should be 12
+        
+        const formattedMinutes = minutes < 10 ? '0' + minutes : minutes
+        const formattedHours = hours < 10 ? '0' + hours : hours
+        
+        return `${formattedHours}:${formattedMinutes} ${ampm}`
+    }
+
+    const getOrders = async (tabName, status) => {
+        try {
+            setLoading(true)
+
+            // API endpoint based on tab selection
+            let endpoint = ''
+
+            if (tabName === 'All') {
+                endpoint = `${urls.getEmployeeAllOrder}` // All orders endpoint
+            } else if (tabName === 'Pending') {
+                endpoint = `${urls.getEmployeePendingOrder}` // Pending orders endpoint
+            } else if (tabName === 'In-Transit') {
+                endpoint = `${urls.getEmployeeIntransitOrder}` // In-Transit orders endpoint
+            } else if (tabName === 'Delivered') {
+                endpoint = `${urls.getEmployeeDeliverdedOrder}` // Delivered orders endpoint
+            }
+
+            console.log('Fetching orders from:', endpoint);
+            
+            const res = await apiGet(endpoint)
+            if (res?.data) {
+                setOrderData(res.data)
+                if (tabName === 'All') {
+                    updateTabCounts(res.data)
+                }
+            }
+
+            setLoading(false)
+
+        } catch (error) {
+            console.log('Error fetching orders:', error)
+            setLoading(false)
+        }
+    }
+
+    const markDelivered = async (id) => {
+        try {
+            setLoading(true)
+            const data = {
+                CheckOut: {
+                    Location: "Office Gate A",
+                    latitude: "23.4567",
+                    longitude: "72.6789",
+                    Time:  getCurrentTime()
+                }
+            }
+            const res = await apiPut(`${urls.markDelivered}/${id}`, data)
+            getOrders(selectedTab)
+            console.log(res,'res');
+            
+            setLoading(false)
+
+        } catch (error) {
+            console.log('test', error)
+            setLoading(false)
+        }
+    }
+
+    const markInTransit = async (id) => {
+        try {
+            setLoading(true)
+            const data = {
+                CheckOut: {
+                    Location: "Office Gate A",
+                    latitude: "23.4567",
+                    longitude: "72.6789",
+                    Time: getCurrentTime()
+                }
+            }
+            const res = await apiPut(`${urls.markInTransit}/${id}`, data)
+            getOrders(selectedTab)
+            setLoading(false)
+
+        } catch (error) {
+            console.log('Error fetching orders:', error)
+            setLoading(false)
+        }
+    }
+
+
+
+    const updateTabCounts = (allOrders) => {
+        const counts = {
+            All: allOrders.length,
+            Pending: allOrders.filter(order => order.Status === 'NotPicked').length,
+            'In-Transit': allOrders.filter(order => order.Status === 'InTransit').length,
+            Delivered: allOrders.filter(order => order.Status === 'Delivered').length
+        }
+        setTabCounts(counts)
+    }
+
+    const formatDate = (dateString) => {
+        const date = new Date(dateString)
+        const options = { day: '2-digit', month: 'long', year: 'numeric' }
+        return date.toLocaleDateString('en-GB', options)
+    }
+
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'Delivered':
+                return '#4CAF50'
+            case 'NotPicked':
+                return '#FF9800'
+            case 'InTransit':
+                return '#2196F3'
+            default:
+                return '#666'
+        }
+    }
+
+    const getStatusText = (status) => {
+        switch (status) {
+            case 'NotPicked':
+                return 'Pending'
+            case 'InTransit':
+                return 'In Transit'
+            default:
+                return status
+        }
+    }
 
     const styles = StyleSheet.create({
         container: {
@@ -69,7 +195,9 @@ const OrderManagement = ({ navigation }) => {
             backgroundColor: '#f8f9fa',
             gap: 8,
             alignSelf: 'center',
-            marginTop: 10
+            marginVertical: 10,
+            // height: 50
+
         },
         tabButton: {
             paddingHorizontal: 12,
@@ -115,76 +243,6 @@ const OrderManagement = ({ navigation }) => {
         tabCountTextInactive: {
             color: white,
         },
-        summaryCard: {
-            margin: 20,
-            marginBottom: 15,
-            backgroundColor: '#ff8c42',
-            borderRadius: 20,
-            padding: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            elevation: 3,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.15,
-            shadowRadius: 6,
-        },
-        summaryContent: {
-            flex: 1,
-        },
-        summaryTitle: {
-            fontSize: 16,
-            fontFamily: FONTS_FAMILY.Poppins_SemiBold,
-            color: white,
-            marginBottom: 0
-        },
-        summarySubtitle: {
-            fontSize: 13,
-            fontFamily: FONTS_FAMILY.Poppins_Regular,
-            color: white,
-            opacity: 0.9
-        },
-        summaryIcon: {
-            width: 80,
-            height: 80,
-            alignItems: 'center',
-            justifyContent: 'center'
-        },
-        todayTaskSection: {
-            paddingHorizontal: 20,
-            marginBottom: 20
-        },
-        sectionHeader: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            // marginBottom: 8
-        },
-        todayTaskTitle: {
-            fontSize: 14,
-            fontFamily: FONTS_FAMILY.Poppins_SemiBold,
-            color: isDarkMode ? white : '#333',
-            marginRight: 8
-        },
-        taskCount: {
-            backgroundColor: '#e3f2fd',
-            paddingHorizontal: 8,
-            paddingVertical: 2,
-            borderRadius: 12,
-            minWidth: 24,
-            alignItems: 'center'
-        },
-        taskCountText: {
-            fontSize: 12,
-            fontFamily: FONTS_FAMILY.Poppins_Medium,
-            color: '#1976d2'
-        },
-        sectionSubtitle: {
-            fontSize: 12,
-            fontFamily: FONTS_FAMILY.Poppins_Regular,
-            color: isDarkMode ? '#ccc' : '#666',
-            marginBottom: 15
-        },
         taskCard: {
             backgroundColor: 'white',
             marginHorizontal: 16,
@@ -192,7 +250,6 @@ const OrderManagement = ({ navigation }) => {
             borderRadius: 16,
             paddingHorizontal: 13,
             paddingVertical: 12,
-
             elevation: 1,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 2 },
@@ -205,22 +262,12 @@ const OrderManagement = ({ navigation }) => {
             marginBottom: 5,
             gap: 10
         },
-        taskIcon: {
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: '#ff8c42',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginRight: 12
-        },
         taskTitle: {
             flex: 1,
             fontSize: 14,
             fontFamily: FONTS_FAMILY.Poppins_Medium,
             color: isDarkMode ? white : '#333'
         },
-
         taskMeta: {
             flexDirection: 'row',
             alignItems: 'center',
@@ -233,56 +280,44 @@ const OrderManagement = ({ navigation }) => {
             padding: 16,
             backgroundColor: '#F9FAFB'
         },
-        statusBadge: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingHorizontal: 8,
-            paddingVertical: 4,
-            borderRadius: 12,
-            backgroundColor: isDarkMode ? '#444' : '#f5f5f5'
+        orderInfo: {
+            flex: 1
         },
-        statusDot: {
-            width: 6,
-            height: 6,
-            borderRadius: 3,
-            backgroundColor: '#666',
-            marginRight: 6
-        },
-        statusText: {
+        labelText: {
             fontSize: 12,
             fontFamily: FONTS_FAMILY.Poppins_Regular,
-            color: isDarkMode ? '#ccc' : '#666'
+            color: '#475467'
         },
-        priorityBadge: {
+        valueText: {
+            fontSize: 14,
+            fontFamily: FONTS_FAMILY.Poppins_SemiBold,
+            color: '#101828'
+        },
+        statusBadge: {
             paddingHorizontal: 10,
             paddingVertical: 4,
             borderRadius: 12,
-            backgroundColor: '#ff5252'
+            alignSelf: 'flex-start',
+            marginTop: 8
         },
-        priorityText: {
-            fontSize: 12,
+        statusText: {
+            fontSize: 11,
             fontFamily: FONTS_FAMILY.Poppins_Medium,
             color: white
         },
-        progressContainer: {
-            flexDirection: 'row',
-            alignItems: 'center',
-        },
-        progressBar: {
+        emptyContainer: {
             flex: 1,
-            height: 6,
-            backgroundColor: isDarkMode ? '#444' : '#e0e0e0',
-            borderRadius: 3,
-            marginRight: 8
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingVertical: 50
         },
-        progressFill: {
-            height: '100%',
-            backgroundColor: '#ff8c42',
-            borderRadius: 3,
-        },
+        emptyText: {
+            fontSize: 14,
+            fontFamily: FONTS_FAMILY.Poppins_Regular,
+            color: '#666',
+            marginTop: 10
+        }
     })
-
-
 
     const renderTabButton = (tab) => {
         const isActive = selectedTab === tab.name
@@ -317,57 +352,100 @@ const OrderManagement = ({ navigation }) => {
     }
 
     const renderTaskItem = ({ item, index }) => (
-        <View style={styles.taskCard}>
+        <View
+            style={styles.taskCard}
+            onPress={() => {
+                // Navigate to order detail if needed
+                // navigation.navigate('OrderDetail', { orderId: item._id })
+            }}
+        >
             <View style={styles.taskHeader}>
-                {/* <View style={styles.taskIcon}>
-                    <Text style={{ color: white, fontSize: 16 }}>⚡</Text>
-                </View> */}
                 <Reciept />
                 <CustomText style={styles.taskTitle}>
-                    {'29 September 2024'}
+                    {formatDate(item.AssignedDate || item.createdAt)}
                 </CustomText>
-
             </View>
 
             <View style={styles.taskMeta}>
-
-                <View>
-                    <CustomText style={{
-                        fontSize: 16,
-                        fontFamily: FONTS_FAMILY.Poppins_Medium,
-                        color: '#475467'
-                    }}>Type</CustomText>
-                    <CustomText
-                        style={{
-                            fontSize: 18,
-                            fontFamily: FONTS_FAMILY.Poppins_Medium,
-                            // color: '#475467'
-                        }}
-                    >Business Trip</CustomText>
-
+                <View style={styles.orderInfo}>
+                    <CustomText style={styles.labelText}>Order Number</CustomText>
+                    <CustomText style={styles.valueText}>{item.OrderNumber}</CustomText>
                 </View>
 
-                <View>
-                    <CustomText style={{
-                        fontSize: 16,
-                        fontFamily: FONTS_FAMILY.Poppins_Medium,
-                        color: '#475467'
-                    }}>Order</CustomText>
-                    <CustomText
-                        style={{
-                            fontSize: 18,
-                            fontFamily: FONTS_FAMILY.Poppins_Medium,
-                            // color: '#475467'
-                        }}
-                    >25</CustomText>
-
+                <View style={styles.orderInfo}>
+                    <CustomText style={styles.labelText}>Customer</CustomText>
+                    <CustomText style={styles.valueText} numberOfLines={1}>
+                        {item.CustomerName}
+                    </CustomText>
                 </View>
-
             </View>
 
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View>
+                    <CustomText style={styles.labelText}>Type</CustomText>
+                    <CustomText style={styles.valueText}>{item.OrderType}</CustomText>
+                </View>
 
+                {item.OrderQuantity && (
+                    <View>
+                        <CustomText style={styles.labelText}>Quantity</CustomText>
+                        <CustomText style={styles.valueText}>{item.OrderQuantity}</CustomText>
+                    </View>
+                )}
+
+                <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.Status) }]}>
+                    <CustomText style={styles.statusText}>{getStatusText(item.Status)}</CustomText>
+                </View>
+            </View>
+            <CustomButton
+                title={
+                    item?.Status == 'NotPicked' ? 'Make In-Transit' :
+                        item?.Status == 'InTransit' ? 'Mark Deliverd' : 'Submit Order'
+                }
+                style={{
+                    height: 38,
+                    marginTop: 10,
+                    width: '80%'
+
+                }}
+
+                onPress={() => {
+                    if (item?.Status == 'NotPicked') {
+                        markInTransit(item?._id)
+                    } else if (item?.Status == 'InTransit') {
+                        markDelivered()
+                    } else {
+                        navigation.navigate('CreateSubmitOrder',{id:item?._id})
+                    }
+                }}
+            />
         </View>
     )
+
+    const renderEmptyList = () => (
+        <View style={styles.emptyContainer}>
+            <Reciept width={60} height={60} />
+            <CustomText style={styles.emptyText}>
+                No orders found for {selectedTab}
+            </CustomText>
+        </View>
+    )
+
+    if (loading) {
+        return (
+            <View style={styles.container}>
+                <StatusBar
+                    backgroundColor={white}
+                    barStyle={'dark-content'}
+                />
+                <CommonSimpleHeader
+                    title={'Order Management'}
+                    navigation={navigation}
+                />
+                <OrderManagementShimmer />
+            </View>
+        )
+    }
 
     return (
         <View style={styles.container}>
@@ -375,36 +453,42 @@ const OrderManagement = ({ navigation }) => {
                 backgroundColor={white}
                 barStyle={'dark-content'}
             />
-            <CommonSimpleHeader title={'Order Management'}
-            navigation={navigation}
-            
+            <CommonSimpleHeader
+                title={'Order Management'}
+                navigation={navigation}
             />
-
-            <View style={styles.tabContainer}>
-                {tabs.map(renderTabButton)}
+            <View>
+                <ScrollView
+                    contentContainerStyle={styles.tabContainer}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                >
+                    {tabs.map(renderTabButton)}
+                </ScrollView>
+                <FlatList
+                    data={orderData}
+                    keyExtractor={(item) => item._id}
+                    showsVerticalScrollIndicator={false}
+                    // style={{flex:1}}
+                    renderItem={renderTaskItem}
+                    contentContainerStyle={{ paddingBottom: 100 }}
+                    ItemSeparatorComponent={() => <View style={{ height: 4 }} />}
+                    ListEmptyComponent={renderEmptyList}
+                />
             </View>
 
-            <FlatList
-                data={taskData}
-                keyExtractor={(item) => item.id.toString()}
-                showsVerticalScrollIndicator={false}
-                renderItem={renderTaskItem}
-                contentContainerStyle={{ paddingBottom: 100 }}
-                ItemSeparatorComponent={() => <View style={{ height: 4 }} />}
-            />
-            <View style={{
+            {/* <View style={{
                 paddingVertical: 20,
                 paddingHorizontal: 20,
                 backgroundColor: 'white'
             }}>
                 <CustomButton
                     title={'Submit Order'}
-                    onPress={()=>navigation.navigate('CreateSubmitOrder')}
+                    onPress={() => navigation.navigate('CreateSubmitOrder')}
                 />
-            </View>
+            </View> */}
         </View>
     )
-
 }
 
 export default OrderManagement;

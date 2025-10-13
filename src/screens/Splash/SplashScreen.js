@@ -30,12 +30,12 @@ const SplashScreen = ({ navigation }) => {
   const dispatch = useDispatch()
 
   useEffect(() => {
-    // roleCheck()
+    roleCheck()
     // initializeTheme();
 
-    setTimeout(()=>{
-      navigation.navigate('Onboarding')
-    },3000)
+    // setTimeout(()=>{
+    //   navigation.navigate('Onboarding')
+    // },3000)
 
   }, [])
 
@@ -44,15 +44,15 @@ const SplashScreen = ({ navigation }) => {
     const token = await getItem('token')
     console.log('UserType at SPlas', UserType)
     if (token) {
-      if (UserType == 'Influencers') {
-        setloggedInby('Influencers')
-        getUserProfile(urls.getInfluencerProfile, 'Influencers')
+      if (UserType == 'Employee') {
+        setloggedInby('Employee')
+        getUserProfile(urls.getEmployeProfile, 'Employee')
       } else {
-        setloggedInby('Brands')
-        getUserProfile(urls.getBrandProfile, 'Brands')
+        setloggedInby('Manager')
+        getUserProfile(urls.getManagerProfile, 'Manager')
       }
     } else {
-      navigation.replace('Splash1')
+      navigation.replace('Onboarding')
     }
   }
 
@@ -61,10 +61,10 @@ const SplashScreen = ({ navigation }) => {
       setLoading(true)
       const response = await apiGet(endPoint)
       dispatch(setUser(JSON.stringify(response?.data)))
-      if (role == 'Influencers') {
-        navigation.replace('InfluenceTab')
+      if (role == 'Employee') {
+        navigation.replace('EmployeeTab')
       } else {
-        navigation.replace('TabBrand')
+        navigation.replace('TabNavigationManager')
       }
       setLoading(false)
     } catch (error) {

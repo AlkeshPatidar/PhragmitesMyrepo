@@ -122,10 +122,6 @@ function TabNavigation() {
                   style={{
                     height: 25,
                     width: 25,
-                    // borderBottomWidth:1
-                    // bottom:30
-                    // tintColor: darkBlue,
-
                   }}
                 />
                 <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />

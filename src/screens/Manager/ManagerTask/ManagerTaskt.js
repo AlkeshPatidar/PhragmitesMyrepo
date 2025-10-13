@@ -397,7 +397,7 @@ const ManagerTaskAssigned = ({ navigation }) => {
 
     const renderTaskItem = ({ item, index }) => (
         <TouchableOpacity style={styles.taskCard}
-        onPress={()=>navigation.navigate('TaskDetails')}
+        onPress={()=>navigation.navigate('ManagerTaskDetails', {id:item?._id})}
         >
             <View style={styles.taskHeader}>
                 <View style={styles.taskIcon}>

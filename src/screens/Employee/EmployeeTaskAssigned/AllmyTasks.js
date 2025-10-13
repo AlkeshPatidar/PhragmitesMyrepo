@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
     View,
     Text,
@@ -17,6 +17,9 @@ import { FONTS_FAMILY } from '../../../assets/Fonts'
 import { BellIcon, Cctv, Msg, Verified } from '../../../assets/SVGs'
 import CommonSimpleHeader from '../../../components/CommonSImpleHeader'
 import CustomButton from '../../../components/Button'
+import useLoader from '../../../utils/LoaderHook'
+import { apiGet } from '../../../utils/Apis'
+import urls from '../../../config/urls'
 
 const { width } = Dimensions.get('window')
 
@@ -24,12 +27,30 @@ const AllMyTasks = ({ navigation }) => {
     const { isDarkMode } = useSelector(state => state.theme)
     const [selectedTab, setSelectedTab] = useState('In Progress')
 
-    // Tab data
-    const tabs = [
-        { name: 'All', count: 3 },
-        { name: 'In Progress', count: 2 },
-        { name: 'Finish', count: 2 }
-    ]
+     const [managerAllTask, setManagerAllTask] = useState([]);
+    const { showLoader, hideLoader } = useLoader()
+
+    useEffect(() => {
+        fetchManagerTask();
+    }, []);
+
+    const fetchManagerTask = async () => {
+        try {
+            showLoader();
+            const response = await apiGet(
+                urls.getManagerTask
+            );
+            if (response?.data) {
+                setManagerAllTask(response.data);
+                console.log('ManagerTask:::::::', response?.data);
+                
+            }
+            hideLoader();
+        } catch (error) {
+            hideLoader();
+            console.error('Error fetching notifications:', error);
+        }
+    };
 
     // Task data
     const taskData = [
@@ -365,37 +386,7 @@ const AllMyTasks = ({ navigation }) => {
 
     })
 
-    const renderTabButton = (tab) => {
-        const isActive = selectedTab === tab.name
-        return (
-            <TouchableOpacity
-                key={tab.name}
-                style={[
-                    styles.tabButton,
-                    isActive ? styles.tabButtonActive : styles.tabButtonInactive
-                ]}
-                onPress={() => setSelectedTab(tab.name)}
-            >
-                <CustomText style={[
-                    styles.tabText,
-                    isActive ? styles.tabTextActive : styles.tabTextInactive
-                ]}>
-                    {tab.name}
-                </CustomText>
-                <View style={[
-                    styles.tabCount,
-                    !isActive && styles.tabCountInactive
-                ]}>
-                    <CustomText style={[
-                        styles.tabCountText,
-                        !isActive && styles.tabCountTextInactive
-                    ]}>
-                        {tab.count}
-                    </CustomText>
-                </View>
-            </TouchableOpacity>
-        )
-    }
+  
 
     const renderTaskItem = ({ item, index }) => (
         <TouchableOpacity style={styles.taskCard}
@@ -406,7 +397,7 @@ const AllMyTasks = ({ navigation }) => {
                     <Text style={{ color: white, fontSize: 16 }}>⚡</Text>
                 </View>
                 <CustomText style={styles.taskTitle}>
-                    {item.title}
+                    {item.TaskTitle}
                 </CustomText>
                 {/* <View style={[
                     styles.checkbox,
@@ -422,12 +413,12 @@ const AllMyTasks = ({ navigation }) => {
                 <View style={styles.statusBadge}>
                     <View style={styles.statusDot} />
                     <CustomText style={styles.statusText}>
-                        {item.status}
+                        {item.Status}
                     </CustomText>
                 </View>
                 <View style={styles.priorityBadge}>
                     <CustomText style={styles.priorityText}>
-                        🏃 {item.priority}
+                        🏃 {item.Priority}
                     </CustomText>
                 </View>
             </View>
@@ -437,7 +428,7 @@ const AllMyTasks = ({ navigation }) => {
                     <View
                         style={[
                             styles.progressFill,
-                            { width: `${item.progress}%` }
+                            { width: `${item?.Status=='Completed'? 100:10}%` }
                         ]}
                     />
                 </View>
@@ -476,8 +467,8 @@ const AllMyTasks = ({ navigation }) => {
             </View> */}
 
             <FlatList
-                data={taskData}
-                keyExtractor={(item) => item.id.toString()}
+                data={managerAllTask}
+                keyExtractor={(item) => item?._id.toString()}
                 showsVerticalScrollIndicator={false}
                 renderItem={renderTaskItem}
                 contentContainerStyle={{ paddingBottom: 100 }}

@@ -11,27 +11,35 @@ import {
   SafeAreaView,
 } from 'react-native'
 import { useSelector } from 'react-redux'
-import { App_Primary_color, darkMode25, white } from '../../common/Colors/colors'
+import { App_Primary_color, darkBlue, darkMode25, white } from '../../common/Colors/colors'
 import CustomText from '../../components/TextComponent'
 import { FONTS_FAMILY } from '../../assets/Fonts'
 import { Verified } from '../../assets/SVGs'
 import { useLoginCheck } from '../../utils/Context'
+import { clearAsyncStorage } from '../../utils/Apis'
+
+import Feather from 'react-native-vector-icons/Feather'
 
 const { width } = Dimensions.get('window')
 
 const ProfileScreen = ({ navigation }) => {
   const { isDarkMode } = useSelector(state => state.theme)
-    const { loggedInby, setloggedInby } = useLoginCheck()
+  const { loggedInby, setloggedInby } = useLoginCheck()
 
-    console.log(loggedInby,'++++++++++++=');
-    
-  
+  console.log(loggedInby, '++++++++++++=');
+
+  let selector = useSelector(state => state?.user?.userData);
+  if (Object.keys(selector).length != 0) {
+    selector = JSON.parse(selector);
+  }
+
+
 
   // Profile menu items
   const contactItems = [
     {
       id: 1,
-      title: 'Tonald@gmail.com',
+      title: selector?.Email,
       icon: '📧',
       iconColor: '#ff8c42'
     },
@@ -44,68 +52,70 @@ const ProfileScreen = ({ navigation }) => {
   ]
 
   const accountItems = [
+    // {
+    //   id: 1,
+    //   title: 'Personal Data',
+    //   icon: '👤',
+    //   iconColor: '#ff8c42',
+    //   hasArrow: true
+    // },
+    // {
+    //   id: 2,
+    //   title: 'Office Assets',
+    //   icon: '💼',
+    //   iconColor: '#8b5cf6',
+    //   hasArrow: true
+    // },
+    // {
+    //   id: 3,
+    //   title: 'Payroll & Tax',
+    //   icon: '💳',
+    //   iconColor: '#6366f1',
+    //   hasArrow: true
+    // },
     {
-      id: 1,
-      title: 'Personal Data',
-      icon: '👤',
-      iconColor: '#ff8c42',
-      hasArrow: true
-    },
-    {
-      id: 2,
-      title: 'Office Assets',
-      icon: '💼',
-      iconColor: '#8b5cf6',
-      hasArrow: true
-    },
-    {
-      id: 3,
-      title: 'Payroll & Tax',
-      icon: '💳',
-      iconColor: '#6366f1',
-      hasArrow: true
-    },
-     {
       id: 4,
-      title:loggedInby=='Employee'? 'Order Management':'All Employees',
+      title: loggedInby == 'Employee' ? 'Order Management' : 'All Employees',
       icon: '💳',
       iconColor: '#6366f1',
       hasArrow: true,
-      navigation:loggedInby=='Manager'?'AllEmployees': 'OrderManagement'
+      navigation: loggedInby == 'Manager' ? 'AllEmployees' : 'OrderManagement'
     },
 
-      {
+    {
       id: 5,
-      title:loggedInby=='Employee'? null:'Tasks',
+      title: loggedInby == 'Employee' ? null : 'Tasks',
       icon: '💳',
       iconColor: '#6366f1',
       hasArrow: true,
-      navigation:loggedInby=='Employee'?null: 'AllTasks'
+      navigation: loggedInby == 'Employee' ? null : 'AllTasks',
+      isHide: loggedInby == 'Employee' ? true : true
     }
-    
+
   ]
 
   const settingsItems = [
-    {
-      id: 1,
-      title: 'Change Password',
-      icon: '⚙️',
-      iconColor: '#8b5cf6',
-      hasArrow: true
-    },
-    {
-      id: 2,
-      title: 'Versioning',
-      icon: '⚡',
-      iconColor: '#6366f1',
-      hasArrow: true
-    },
+    // {
+    //   id: 1,
+    //   title: 'Change Password',
+    //   icon: '⚙️',
+    //   iconColor: '#8b5cf6',
+    //   hasArrow: true
+    // },
+    // {
+    //   id: 2,
+    //   title: 'Versioning',
+    //   icon: '⚡',
+    //   iconColor: '#6366f1',
+    //   hasArrow: true
+    // },
     {
       id: 3,
       title: 'FAQ and Help',
       icon: '📋',
       iconColor: '#8b5cf6',
-      hasArrow: true
+      hasArrow: true,
+      navigation: 'FAQHelpScreen'
     },
     {
       id: 4,
@@ -115,6 +125,11 @@ const ProfileScreen = ({ navigation }) => {
       hasArrow: true
     }
   ]
+
+  const onLogout = async () => {
+    await clearAsyncStorage()
+    navigation.replace('Login')
+  }
 
   const styles = StyleSheet.create({
     container: {
@@ -145,7 +160,7 @@ const ProfileScreen = ({ navigation }) => {
     backButtonText: {
       fontSize: 30,
       color: 'gray',
-      bottom:5
+      bottom: 5
     },
     headerTitle: {
       fontSize: 20,
@@ -171,7 +186,7 @@ const ProfileScreen = ({ navigation }) => {
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.2,
       shadowRadius: 8,
-      bottom:30
+      bottom: 10
     },
     profileImage: {
       // width: 80,
@@ -275,19 +290,23 @@ const ProfileScreen = ({ navigation }) => {
   )
 
   const renderMenuItem = (item) => (
-    <TouchableOpacity key={item.id} style={styles.menuItem}
-    onPress={()=>item?.navigation? navigation.navigate(item?.navigation):null}  
-    >
-      <View style={[styles.menuItemIcon, { backgroundColor: `${item.iconColor}20` }]}>
-        <Text style={{ fontSize: 20 }}>{item.icon}</Text>
-      </View>
-      <CustomText style={styles.menuItemText}>
-        {item.title}
-      </CustomText>
-      {item.hasArrow && (
-        <Text style={styles.arrowIcon}>›</Text>
-      )}
-    </TouchableOpacity>
+    <>
+      {
+        !item?.isHide &&
+        <TouchableOpacity key={item.id} style={styles.menuItem}
+          onPress={() => item?.navigation ? navigation.navigate(item?.navigation) : item?.title == 'Logout' ? onLogout() : null}
+        >
+          <View style={[styles.menuItemIcon, { backgroundColor: `${item.iconColor}20` }]}>
+            <Text style={{ fontSize: 20 }}>{item.icon}</Text>
+          </View>
+          <CustomText style={styles.menuItemText}>
+            {item.title}
+          </CustomText>
+          {item.hasArrow && (
+            <Text style={styles.arrowIcon}>›</Text>
+          )}
+        </TouchableOpacity>}
+    </>
   )
 
   return (
@@ -314,17 +333,33 @@ const ProfileScreen = ({ navigation }) => {
             <Text style={{ fontSize: 50 }}>👨‍💻</Text>
           </View>
         </View>
+        <TouchableOpacity
+          style={{
+            // position:'absolute',
+            // bottom:0, 
+            marginVertical: 5
+          }}
+          onPress={()=>navigation.navigate('EditProfile')}
+        >
+          <Feather
+            name='edit'
+            color={darkBlue}
+            size={22}
+
+          />
+        </TouchableOpacity>
 
         <View style={styles.nameContainer}>
           <CustomText style={styles.userName}>
-            Tonald Drump
+            {selector?.Name}
           </CustomText>
           <Verified />
         </View>
 
         <CustomText style={styles.userRole}>
-          Junior Full Stack Developer
+          {selector?.JobRole}
         </CustomText>
+
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Profile Section */}
