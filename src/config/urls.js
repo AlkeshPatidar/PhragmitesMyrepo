@@ -20,6 +20,7 @@ export default {
   getEmployeeProgressTask:'/api/employee/GetAllMyInProgressTask',
   getEmployeePendingTask:'/api/employee/GetAllMyPendingTask',
   getEmployeeCompletedTask:'/api/employee/GetAllMyCompletedTask',
+  MarkNotificationsAsRead:'/api/manager/MarkNotificationsAsRead',
 
   
 
@@ -39,7 +40,8 @@ export default {
   addEmployeeTask:'/api/manager/AddEmployeeTask',
   updateEmployeeTask:'/api/manager/UpdateTask',
   deleteTask:'/api/manager/DeleteTask',
-  managerEditProfile:'/api/manager/UpdateProfile'
+  managerEditProfile:'/api/manager/UpdateProfile',
+    MarkEmployeeNotificationsAsRead:'/api/employee/MarkNotificationsAsRead',
 
 
 

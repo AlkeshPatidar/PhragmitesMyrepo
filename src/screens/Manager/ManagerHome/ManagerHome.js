@@ -455,6 +455,7 @@ import { apiGet } from '../../../utils/Apis'
 import useLoader from '../../../utils/LoaderHook'
 import urls from '../../../config/urls'
 import ManagerHomeShimmer from '../../../components/Skeleton/HomeSkeleton'
+import { useLoginCheck } from '../../../utils/Context'
 
 const { width } = Dimensions.get('window')
 
@@ -464,14 +465,47 @@ const ManagerHomeScreen = ({ navigation }) => {
     if (Object.keys(selector).length != 0) {
         selector = JSON.parse(selector);
     }
+    const [notificationCount, setNotificationCount] = useState(0);
 
     const [managerAllTask, setManagerAllTask] = useState([]);
     const [loading, setLoading] = useState(true);
     const { showLoader, hideLoader } = useLoader()
+      const { loggedInby, setloggedInby } = useLoginCheck()
 
     useEffect(() => {
         fetchManagerTask();
     }, []);
+
+      useEffect(() => {
+            // Initial API calls
+            fetchNotificationCount();
+            const interval = setInterval(() => {
+                fetchNotificationCount();
+    
+            }, 1000);
+    
+            return () => clearInterval(interval);
+        }, []);
+    
+        const fetchNotificationCount = async () => {
+            try {
+                //   setLoading(true);
+                const response = await apiGet(
+                    loggedInby == 'Employee'
+                        ? urls?.getEmployeeNotification
+                        : urls?.getManagerNotification
+                );
+                if (response?.data) {
+                    const unreadCount = response?.data.filter(item => item.IsRead === false).length;
+    
+                    setNotificationCount(unreadCount);
+                }
+                //   setLoading(false);
+            } catch (error) {
+                //   setLoading(false);
+                console.error('Error fetching notifications:', error);
+            }
+        };
 
     const fetchManagerTask = async () => {
         try {
@@ -802,6 +836,18 @@ const ManagerHomeScreen = ({ navigation }) => {
                         onPress={() => navigation.navigate('Notification')}
                     >
                         <BellIcon />
+                      
+                  
+                     
+                            {/* {notificationCount > 0 && ( */}
+                            <View
+                                style={{}}>
+                                <CustomText style={{ color: App_Primary_color, fontSize: 13, fontWeight: 'bold', position: 'absolute', top: -40, right: -15}}>
+                                    {notificationCount}
+                                </CustomText>
+                            </View>
+                            {/* )} */}
+                     
                     </TouchableOpacity>
                 </View>
             </View>
