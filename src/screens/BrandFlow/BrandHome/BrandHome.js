@@ -72,7 +72,7 @@ useEffect(() => {
           : urls?.brandNotification
       // setsLoading(true)
       const res = await apiGet(url)
-      console.log('Notification data:::::::::::::::::::::::::::::::::::::::::::::::::::', res)
+      // console.log('Notification data:::::::::::::::::::::::::::::::::::::::::::::::::::', res)
       // setNotification(res?.data)
       const unreadIds = res.data
         .filter(item => item.IsRead === false) // sirf unread
@@ -141,7 +141,7 @@ useEffect(() => {
     try {
       setIsStatsLoading(true)
       const res = await apiGet('/api/brand/GetCampaignStatusCount')
-      console.log('Campaign Status Count:', res)
+      // console.log('Campaign Status Count:', res)
       setStatusCount(res?.data || res)
       setIsStatsLoading(false)
     } catch (error) {
@@ -156,6 +156,7 @@ useEffect(() => {
       if (showLoading) {
         setIsLoading(true)
       }
+console.log(selectedCategory,'selectedCategoryselectedCategoryselectedCategory');
 
       const filter = getCategoryFilter(selectedCategory)
       let baseUrl = '/api/brand/GetAllMyCampaign'
