@@ -46,6 +46,7 @@ import About from '../../screens/StaticScreens/About';
 import Support from '../../screens/StaticScreens/Support';
 import SignUp from '../../screens/Auth/Signup';
 import Settings from '../../screens/StaticScreens/Settings';
+import CampaignInfluencersScreen from '../../screens/BrandFlow/InfluencerRequests';
 
 
 
@@ -103,6 +104,9 @@ const StackNavigation = () => {
         <Stack.Screen name={'TabBrand'} component={TabNavigation} />
         <Stack.Screen name={'InfluenceTab'} component={InfluenceTab} />
         <Stack.Screen name={'BrandDetailMap'} component={BrandDetailMap} />
+
+        <Stack.Screen name={'CampaignInfluencersScreen'} component={CampaignInfluencersScreen} />
+
 
         <Stack.Screen name={'TrashScreen'} component={TrashScreen} />
 

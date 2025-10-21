@@ -19,9 +19,12 @@ import { useSelector } from 'react-redux'
 import { setEnabled } from 'react-native/Libraries/Performance/Systrace'
 import Ionicons from 'react-native-vector-icons/Ionicons'
 import LinearGradient from 'react-native-linear-gradient'
+import { useLoginCheck } from '../../utils/Context'
 
 const ProfileScreen = ({ navigation }) => {
   const { isDarkMode } = useSelector(state => state.theme)
+    const { loggedInby, setloggedInby } = useLoginCheck()
+  
 
   const menuItems = [
     { icon: '💳', title: 'Bank Account', onPress: () => { } },
@@ -29,6 +32,8 @@ const ProfileScreen = ({ navigation }) => {
     { icon: '📋', title: 'Delivery Details', onPress: () => { navigation.navigate('TermsAndConditionsScreen') } },
     { icon: '📊', title: 'Linkes Social Midea', onPress: () => { } },
     { icon: '🔔', title: 'Notification Settings', onPress: () => { } },
+    { icon: '🌐', title: 'Influencer Request', onPress: () => {navigation.navigate('CampaignInfluencersScreen') } },
+
     // {icon: '🌐', title: 'Language Settings', onPress: () => {}},
     // {icon: '📄', title: 'Disclaimer', onPress: () => {}},
     // {icon: '❌', title: 'Cancellation', onPress: () => {}},
@@ -363,8 +368,9 @@ const ProfileScreen = ({ navigation }) => {
         </View> */}
 
         {/* Menu Items */}
-        <View style={styles.menuContainer}>
+        {/* <View style={styles.menuContainer}>
           {menuItems.map((item, index) => (
+            
             <TouchableOpacity
               key={index}
               style={styles.menuItem}
@@ -373,11 +379,28 @@ const ProfileScreen = ({ navigation }) => {
                 <Text style={styles.menuIcon}>{item.icon}</Text>
                 <Text style={styles.menuTitle}>{item.title}</Text>
               </View>
-              {/* <Text style={styles.menuArrow}>›</Text> */}
               <Ionicons name='chevron-forward' color={isDarkMode ? 'white' : 'black'} size={20} />
             </TouchableOpacity>
+            
           ))}
+        </View> */}
+
+        <View style={styles.menuContainer}>
+  {menuItems.map((item, index) => (
+    loggedInby === 'Influencers' && item?.title === 'Influencer Request' ? null : (
+      <TouchableOpacity
+        key={index}
+        style={styles.menuItem}
+        onPress={item.onPress}>
+        <View style={styles.menuLeft}>
+          <Text style={styles.menuIcon}>{item.icon}</Text>
+          <Text style={styles.menuTitle}>{item.title}</Text>
         </View>
+        <Ionicons name='chevron-forward' color={isDarkMode ? 'white' : 'black'} size={20} />
+      </TouchableOpacity>
+    )
+  ))}
+</View>
 
         {/* Log Out Button */}
         <TouchableOpacity style={styles.logoutButton} onPress={onLogout}>

@@ -79,6 +79,8 @@ useEffect(() => {
         .map(item => item._id);                // unki IDs
 
       setNotification(unreadIds);
+      // setNotification(unreadIds);
+
 
       // setsLoading(false)
 
@@ -719,14 +721,22 @@ useEffect(() => {
               onPress={() => navigation.navigate('Notification')}>
               <Notification />
             {notification?.length>0 &&  <View style={{
-                height: 8,
-                width: 8,
-                backgroundColor: 'white',
+                height: 20,
+                width: 20,
+                backgroundColor: 'red',
                 borderRadius: 100,
                 position: 'absolute',
-                right: 3,
-                top: 3
-              }} />}
+                right: 0,
+                top: -10,
+                left:15,
+                // bottom:10,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }} >
+                <CustomText style={{
+                  fontSize:13
+                }}>{notification?.length}</CustomText>
+                </View>}
             </TouchableOpacity>
           </SpaceBetweenRow>
 
