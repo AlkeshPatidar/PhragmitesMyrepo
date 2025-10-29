@@ -5,15 +5,17 @@ import { NavigationContainer } from '@react-navigation/native'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { moderateScale, scale, verticalScale } from 'react-native-size-matters'
 import CustomText from '../../components/TextComponent'
-import color, { App_Primary_color } from '../../common/Colors/colors'
+import color, { App_Primary_color, darkBlue } from '../../common/Colors/colors'
 import { FONTS_FAMILY } from '../../assets/Fonts'
-import BrandHome from '../../screens/BrandFlow/BrandHome/BrandHome'
-import IMG, { Home } from '../../assets/Images'
-import MessageScreen from '../../screens/Message/MessageList'
-import ProfileScreen from '../../screens/Profile/Profile'
-import InfluencersScreen from '../../screens/Influencer/Influencerlist'
-import Fontisto from 'react-native-vector-icons/Fontisto'
+import IMG from '../../assets/Images'
+
 import { useSelector } from 'react-redux'
+import EmployeeHomeScreen from '../../screens/Employee/Home/EmployeeHome'
+import EmployeeAttendanceScreen from '../../screens/Employee/Attendance/EmployeeAttendance'
+import EmployeeTaskAssigned from '../../screens/Employee/EmployeeTaskAssigned/EmployeeTaskAssigned'
+import ReportsScreen from '../../screens/Employee/EmployeeReport/EmployeeReport'
+import ProfileScreen from '../../screens/Profile/Profile'
+
 
 const Tab = createBottomTabNavigator()
 
@@ -63,7 +65,7 @@ function TabNavigation() {
       }}>
       <Tab.Screen
         name='Home'
-        component={BrandHome}
+        component={EmployeeHomeScreen}
         options={{
           tabBarLabel: () => <></>,
           tabBarIcon: ({ focused }) =>
@@ -74,48 +76,38 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.Home}
+                  source={IMG.TabHome}
                   style={{
                     height: 25,
                     width: 25,
-                    tintColor: App_Primary_color,
+
+                    // bottom:30
+                    tintColor: darkBlue,
 
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: App_Primary_color,
-                    fontSize: 10,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Home
-                </CustomText>
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
+
+
               </View>
             ) : (
               <View>
                 <Image
-                  source={IMG.Home}
+                  source={IMG.TabHome}
                   style={{
                     height: 25,
                     width: 25,
                     tintColor: isDarkMode ? 'white' : '#6B7280',
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: isDarkMode ? 'white' : '#6B7280',
-                    fontSize: 10,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Home
-                </CustomText>
+
               </View>
             ),
         }}
       />
       <Tab.Screen
-        name='Fav'
-        component={InfluencersScreen}
+        name='attance'
+        component={EmployeeAttendanceScreen}
         options={{
           tabBarLabel: () => <></>,
           tabBarIcon: ({ focused }) =>
@@ -125,23 +117,15 @@ function TabNavigation() {
                   alignItems: 'center',
                   gap: 8,
                 }}>
-                {/* <Image
-                  source={IMG.heart}
+                <Image
+                  source={IMG.TabAttendance}
                   style={{
                     height: 25,
                     width: 25,
-                    tintColor: App_Primary_color,
                   }}
-                /> */}
-                <Fontisto color={App_Primary_color} size={22} name='person' />
-                <CustomText
-                  style={{
-                    color: App_Primary_color,
-                    fontSize: 10,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Influencers
-                </CustomText>
+                />
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
+
               </View>
             ) : (
               <View
@@ -149,31 +133,71 @@ function TabNavigation() {
                   alignItems: 'center',
                   gap: 8,
                 }}>
-                {/* <Image
-                  source={IMG.heart}
+                <Image
+                  source={IMG.TabAttendance}
+                  style={{
+                    height: 25,
+                    width: 25,
+                    // tintColor: darkBlue,
+                  }}
+                />
+
+
+              </View>
+            ),
+        }}
+      />
+      <Tab.Screen
+        name='Task'
+        component={EmployeeTaskAssigned}
+        options={{
+          tabBarLabel: () => <></>,
+          tabBarIcon: ({ focused }) =>
+            focused ? (
+              <View
+                style={{
+                  alignItems: 'center',
+                  gap: 8,
+                }}>
+                <Image
+                  source={IMG.TabTask}
+                  style={{
+                    height: 25,
+                    width: 25,
+                    borderBottomWidth: 1
+                    // bottom:30
+                    // tintColor: da,
+
+                  }}
+                />
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
+
+              </View>
+            ) : (
+              <View
+                style={{
+                  alignItems: 'center',
+                  gap: 8,
+                }}>
+                <Image
+                  source={IMG.TabTask}
                   style={{
                     height: 25,
                     width: 25,
                     tintColor: '#6B7280',
-                  }}
-                /> */}
-                <Fontisto color={isDarkMode ? 'white' : '#6B7280'} size={22} name='person' />
 
-                <CustomText
-                  style={{
-                    color: isDarkMode ? 'white' : '#6B7280',
-                    fontSize: 10,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Influencers
-                </CustomText>
+                    // tintColor: isDarkMode ? 'white' : '#6B7280'
+                  }}
+                />
+
               </View>
             ),
         }}
       />
+
       <Tab.Screen
-        name='Message'
-        component={MessageScreen}
+        name='Report'
+        component={ReportsScreen}
         options={{
           tabBarLabel: () => <></>,
           tabBarIcon: ({ focused }) =>
@@ -182,23 +206,19 @@ function TabNavigation() {
                 style={{
                   alignItems: 'center',
                   gap: 8,
+
                 }}>
                 <Image
-                  source={IMG.msg}
+                  source={IMG.TabReport}
                   style={{
                     height: 25,
                     width: 25,
-                    tintColor: App_Primary_color,
+
+                    tintColor: darkBlue,
+                    // bottom:30
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: App_Primary_color,
-                    fontSize: 10,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Message
-                </CustomText>
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
               </View>
             ) : (
               <View
@@ -207,21 +227,15 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.msg}
+                  source={IMG.TabReport}
                   style={{
                     height: 25,
                     width: 25,
-                    tintColor: isDarkMode ? 'white' : '#6B7280'
+                    // tintColor: isDarkMode ? 'white' : '#6B7280'
+
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: isDarkMode ? 'white' : '#6B7280',
-                    fontSize: 10,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Message
-                </CustomText>
+
               </View>
             ),
         }}
@@ -240,21 +254,17 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.profile}
+                  source={IMG.TabLast}
                   style={{
                     height: 25,
                     width: 25,
-                    tintColor: App_Primary_color,
+
+                    tintColor: darkBlue,
+                    // bottom:30
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: App_Primary_color,
-                    fontSize: 10,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Profile
-                </CustomText>
+                <View style={{ height: 2, width: 10, backgroundColor: darkBlue }} />
+
               </View>
             ) : (
               <View
@@ -263,21 +273,14 @@ function TabNavigation() {
                   gap: 8,
                 }}>
                 <Image
-                  source={IMG.profile}
+                  source={IMG.TabLast}
                   style={{
                     height: 25,
                     width: 25,
-                    tintColor: isDarkMode ? 'white' : '#6B7280'
+                    // tintColor: isDarkMode ? 'white' : '#6B7280'
                   }}
                 />
-                <CustomText
-                  style={{
-                    color: isDarkMode ? 'white' : '#6B7280',
-                    fontSize: 10,
-                    fontFamily: FONTS_FAMILY.Poppins_Regular,
-                  }}>
-                  Profile
-                </CustomText>
+
               </View>
             ),
         }}

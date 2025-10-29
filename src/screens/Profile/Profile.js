@@ -1,420 +1,398 @@
-import React from 'react'
+import React, { useState } from 'react'
 import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
-  StatusBar,
   TouchableOpacity,
   Image,
+  Dimensions,
+  StatusBar,
   ScrollView,
+  SafeAreaView,
 } from 'react-native'
-import { Back, BackArrow, EditIcon, ForwordChev } from '../../assets/SVGs'
-import { FONTS_FAMILY } from '../../assets/Fonts'
-import IMG from '../../assets/Images'
-import { App_Primary_color, darkMode25, darkOfPrimary, white } from '../../common/Colors/colors'
-import { clearAsyncStorage } from '../../utils/Apis'
-import { showError } from '../../utils/helperFunctions'
 import { useSelector } from 'react-redux'
-import { setEnabled } from 'react-native/Libraries/Performance/Systrace'
-import Ionicons from 'react-native-vector-icons/Ionicons'
-import LinearGradient from 'react-native-linear-gradient'
+import { App_Primary_color, darkBlue, darkMode25, white } from '../../common/Colors/colors'
+import CustomText from '../../components/TextComponent'
+import { FONTS_FAMILY } from '../../assets/Fonts'
+import { Verified } from '../../assets/SVGs'
 import { useLoginCheck } from '../../utils/Context'
+import { clearAsyncStorage } from '../../utils/Apis'
+
+import Feather from 'react-native-vector-icons/Feather'
+
+const { width } = Dimensions.get('window')
 
 const ProfileScreen = ({ navigation }) => {
   const { isDarkMode } = useSelector(state => state.theme)
-    const { loggedInby, setloggedInby } = useLoginCheck()
-  
+  const { loggedInby, setloggedInby } = useLoginCheck()
 
-  const menuItems = [
-    { icon: '💳', title: 'Bank Account', onPress: () => { } },
-    // {icon: '📄', title: 'All Attendees', onPress: () => {navigation.navigate('AtedessReq')}},
-    { icon: '📋', title: 'Delivery Details', onPress: () => { navigation.navigate('TermsAndConditionsScreen') } },
-    { icon: '📊', title: 'Linkes Social Midea', onPress: () => { } },
-    { icon: '🔔', title: 'Notification Settings', onPress: () => { } },
-    { icon: '🌐', title: 'Influencer Request', onPress: () => {navigation.navigate('CampaignInfluencersScreen') } },
+  console.log(loggedInby, '++++++++++++=');
 
-    // {icon: '🌐', title: 'Language Settings', onPress: () => {}},
-    // {icon: '📄', title: 'Disclaimer', onPress: () => {}},
-    // {icon: '❌', title: 'Cancellation', onPress: () => {}},
-    { icon: '🔒', title: 'Terms & Condition', onPress: () => { navigation.navigate('TermsAndConditionsScreen') } },
-    { icon: '🔒', title: 'Privacy Policy', onPress: () => { navigation.navigate('PrivacyPolicyScreen') } },
-    { icon: '❓', title: 'Support', onPress: () => { navigation.navigate('Support') } },
-    { icon: '⚙️', title: 'Settings', onPress: () => { navigation.navigate('Settings') } },
-
-    { icon: 'ℹ️', title: 'About', onPress: () => { navigation.navigate('About') } },
-  ]
-
-  let selector = useSelector(state => state?.user?.userData)
+  let selector = useSelector(state => state?.user?.userData);
   if (Object.keys(selector).length != 0) {
-    selector = JSON.parse(selector)
+    selector = JSON.parse(selector);
   }
 
-  console.log(selector, 'Selector')
+
+
+  // Profile menu items
+  const contactItems = [
+    {
+      id: 1,
+      title: selector?.Email,
+      icon: '📧',
+      iconColor: '#ff8c42'
+    },
+    {
+      id: 2,
+      title: 'Taman Anggrek',
+      icon: '📍',
+      iconColor: '#6366f1'
+    }
+  ]
+
+  const accountItems = [
+    // {
+    //   id: 1,
+    //   title: 'Personal Data',
+    //   icon: '👤',
+    //   iconColor: '#ff8c42',
+    //   hasArrow: true
+    // },
+    // {
+    //   id: 2,
+    //   title: 'Office Assets',
+    //   icon: '💼',
+    //   iconColor: '#8b5cf6',
+    //   hasArrow: true
+    // },
+    // {
+    //   id: 3,
+    //   title: 'Payroll & Tax',
+    //   icon: '💳',
+    //   iconColor: '#6366f1',
+    //   hasArrow: true
+    // },
+    {
+      id: 4,
+      title: loggedInby == 'Employee' ? 'Order Management' : 'All Employees',
+      icon: '💳',
+      iconColor: '#6366f1',
+      hasArrow: true,
+      navigation: loggedInby == 'Manager' ? 'AllEmployees' : 'OrderManagement'
+    },
+
+    {
+      id: 5,
+      title: loggedInby == 'Employee' ? null : 'Tasks',
+      icon: '💳',
+      iconColor: '#6366f1',
+      hasArrow: true,
+      navigation: loggedInby == 'Employee' ? null : 'AllTasks',
+      isHide: loggedInby == 'Employee' ? true : true
+    }
+
+  ]
+
+  const settingsItems = [
+    // {
+    //   id: 1,
+    //   title: 'Change Password',
+    //   icon: '⚙️',
+    //   iconColor: '#8b5cf6',
+    //   hasArrow: true
+    // },
+    // {
+    //   id: 2,
+    //   title: 'Versioning',
+    //   icon: '⚡',
+    //   iconColor: '#6366f1',
+    //   hasArrow: true
+    // },
+    {
+      id: 3,
+      title: 'FAQ and Help',
+      icon: '📋',
+      iconColor: '#8b5cf6',
+      hasArrow: true,
+      navigation: 'FAQHelpScreen'
+    },
+    {
+      id: 4,
+      title: 'Logout',
+      icon: '🚪',
+      iconColor: '#ef4444',
+      hasArrow: true
+    }
+  ]
 
   const onLogout = async () => {
-    try {
-      await clearAsyncStorage()
-      navigation?.replace('Splash1')
-    } catch (error) {
-      showError('Error while logging out')
-    }
+    await clearAsyncStorage()
+    navigation.replace('Login')
   }
 
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: isDarkMode ? darkMode25 : 'white',
+      backgroundColor: isDarkMode ? '#1a1a1a' : '#f8f9fa',
     },
     header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingHorizontal: 20,
-      paddingVertical: 15,
       backgroundColor: App_Primary_color,
-      // marginTop: 30,
+      // paddingTop: 60,
+      paddingBottom: 80,
+      paddingHorizontal: 20,
+      borderBottomLeftRadius: 30,
+      borderBottomRightRadius: 30,
+      alignItems: 'center',
+      position: 'relative'
     },
     backButton: {
-      width: 30,
-      height: 30,
+      position: 'absolute',
+      top: 20,
+      left: 20,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: 'white',
       alignItems: 'center',
-      justifyContent: 'center',
+      justifyContent: 'center'
     },
-    backArrow: {
-      color: 'white',
-      fontSize: 24,
-      fontWeight: 'bold',
+    backButtonText: {
+      fontSize: 30,
+      color: 'gray',
+      bottom: 5
     },
     headerTitle: {
-      color: 'white',
-      fontSize: 18,
-      fontFamily: FONTS_FAMILY.Poppins_Medium,
+      fontSize: 20,
+      fontFamily: FONTS_FAMILY.Poppins_SemiBold,
+      color: white,
+      marginTop: 20
     },
-    settingsButton: {
-      width: 30,
-      height: 30,
+    profileContainer: {
+      alignItems: 'center',
+      marginTop: -30,
+      paddingHorizontal: 20
+    },
+    profileImageContainer: {
+      width: 115,
+      height: 116,
+      borderRadius: 20,
+      backgroundColor: '#a5b4fc',
       alignItems: 'center',
       justifyContent: 'center',
-    },
-    settingsIcon: {
-      fontSize: 20,
-    },
-    scrollView: {
-      flex: 1,
-    },
-    profileSection: {
-      flexDirection: 'row',
-      paddingHorizontal: 20,
-      paddingBottom: 20,
-      backgroundColor: App_Primary_color,
-      alignItems: 'center',
+      // marginBottom: 20,
+      elevation: 5,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
+      bottom: 10
     },
     profileImage: {
-      width: 60,
-      height: 60,
-      borderRadius: 40,
-      backgroundColor: '#ddd',
+      // width: 80,
+      height: 80,
+      borderRadius: 40
     },
-    profileInfo: {
-      marginLeft: 15,
-      flex: 1,
+    nameContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      // marginBottom: 8
     },
-    profileName: {
-      color: 'white',
+    userName: {
       fontSize: 18,
-      fontFamily: FONTS_FAMILY.Poppins_Medium,
-      // marginBottom: 5,
+      fontFamily: FONTS_FAMILY.Poppins_SemiBold,
+      color: isDarkMode ? white : '#333',
+      marginRight: 8
     },
-    profileEmail: {
-      color: 'white',
-      fontSize: 14,
-      opacity: 0.9,
-      marginBottom: 10,
-    },
-    editButton: {
-      flexDirection: 'row',
+    verifiedIcon: {
+      width: 24,
+      height: 24,
+      backgroundColor: '#4285f4',
+      borderRadius: 12,
       alignItems: 'center',
-      gap: 8,
+      justifyContent: 'center'
     },
-    editIcon: {
-      // marginRight: 20,
-      // fontSize: 14,
-    },
-    editText: {
-      color: 'white',
-      fontSize: 14,
-      textDecorationLine: 'underline',
-    },
-    balanceCard: {
-      backgroundColor: 'white',
-      marginHorizontal: 20,
-      marginTop: -10,
-      borderRadius: 15,
-      padding: 20,
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.1,
-      shadowRadius: 3.84,
-      elevation: 5,
-      marginBottom: 20,
-    },
-    balanceHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginBottom: 15,
-    },
-    dollarIcon: {
-      width: 30,
-      height: 30,
-      borderRadius: 15,
-      backgroundColor: '#FFD700',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    dollarText: {
-      color: 'white',
-      fontWeight: 'bold',
-      fontSize: 16,
-    },
-    viewHistoryButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    viewHistoryText: {
-      color: '#E85A4F',
-      fontSize: 12,
-      marginRight: 5,
+    userRole: {
+      fontSize: 11,
       fontFamily: FONTS_FAMILY.Poppins_Regular,
+      color: '#4285f4',
+      marginBottom: 20
     },
-    viewHistoryArrow: {
-      color: '#E85A4F',
+    sectionContainer: {
+      paddingHorizontal: 20,
+      marginBottom: 30
+    },
+    sectionTitle: {
       fontSize: 16,
-    },
-    balanceAmount: {
-      fontSize: 32,
-      fontFamily: FONTS_FAMILY.Poppins_Medium,
-      color: '#333',
-      // marginBottom: 5,
-      alignSelf: 'center',
-    },
-    balanceEquivalent: {
-      fontSize: 14,
-      color: '#666',
-      alignSelf: 'center',
-      fontFamily: FONTS_FAMILY.Poppins_Medium,
-    },
-    menuContainer: {
-      backgroundColor: isDarkMode ? darkMode25 : 'white',
-      marginHorizontal: 0,
-      // borderTopLeftRadius: 20,
-      // borderTopRightRadius: 20,
-      paddingTop: 10,
-      flex: 1,
+      fontFamily: FONTS_FAMILY.Poppins_SemiBold,
+      color: isDarkMode ? white : '#333',
+      marginBottom: 15,
+      textTransform: 'uppercase',
+      letterSpacing: 1
     },
     menuItem: {
+      backgroundColor: isDarkMode ? '#2a2a2a' : white,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 16,
+      marginBottom: 8,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingHorizontal: 20,
-      paddingVertical: 14,
-      borderBottomWidth: 0.5,
-      borderBottomColor: isDarkMode ? 'gray' : '#f0f0f0',
+      elevation: 1,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.1,
+      shadowRadius: 2,
     },
-    menuLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flex: 1,
-    },
-    menuIcon: {
-      fontSize: 12,
-      marginRight: 12,
-      width: 25,
-    },
-    menuTitle: {
-      fontSize: 14,
-      color: isDarkMode ? white : '#333',
-      fontFamily: FONTS_FAMILY.Poppins_Regular,
-    },
-    menuArrow: {
-      fontSize: 18,
-      color: '#ccc',
-    },
-    logoutButton: {
-      flexDirection: 'row',
+    menuItemIcon: {
+      width: 30,
+      height: 30,
+      borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: isDarkMode ? '#777' : '#EDEFF2',
-      paddingVertical: 12,
-      borderRadius: 8,
-      // paddingHorizontal:60,
-      marginTop: 10,
-      width: '90%',
-      alignSelf: 'center',
+      marginRight: 15
     },
-    logoutIcon: {
-      fontSize: 22,
-      marginRight: 10,
-      color: darkOfPrimary,
-      bottom: 2
+    menuItemText: {
+      flex: 1,
+      fontSize: 13,
+      fontFamily: FONTS_FAMILY.Poppins_Medium,
+      color: isDarkMode ? white : '#333'
     },
-    logoutText: {
+    arrowIcon: {
       fontSize: 16,
-      color: App_Primary_color,
-      fontWeight: '500',
+      color: isDarkMode ? '#ccc' : '#999'
     },
-    bottomIndicator: {
-      width: 150,
-      height: 60,
-      // backgroundColor: '#333',
-      alignSelf: 'center',
-      borderRadius: 2,
-      marginTop: 20,
-      marginBottom: 10,
-    },
+    contactItem: {
+      backgroundColor: '#F4F6F9',
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 16,
+      // marginBottom: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      elevation: 1,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.1,
+      shadowRadius: 2,
+    }
   })
 
-  return (
-    <View style={styles.container}>
-      <StatusBar
-        barStyle='light-content'
-        backgroundColor={App_Primary_color}
-        translucent={false}
-      />
-      {/* Header */}
-      {/* <View style={styles.header}> */}
-      <LinearGradient
-        colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingHorizontal: 20,
-          paddingVertical: 15,
-          // height:100
-          // position: 'absolute',
-          // left: 0,
-          // right: 0,
-          // top: 0,
-          // bottom: 0,
-
-        }}
-      >
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-        >
-          <BackArrow />
-
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Profile</Text>
-        <TouchableOpacity style={styles.settingsButton}>
-          <Text style={styles.settingsIcon}>☀️</Text>
-        </TouchableOpacity>
-        {/* </View> */}
-      </LinearGradient>
-
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}>
-        {/* Profile Section */}
-
-        <LinearGradient
-          colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{
-            flexDirection: 'row',
-            paddingHorizontal: 20,
-            paddingBottom: 20,
-            // backgroundColor: App_Primary_color,
-            alignItems: 'center',
-          }}
-        >
-          {/* <View style={styles.profileSection}> */}
-          <Image source={selector?.Image ? { uri: selector?.Image } : IMG.AvatorImage} style={styles.profileImage} />
-          <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>
-              {selector?.FirstName}
-              {selector?.LastName}
-            </Text>
-            <Text style={styles.profileEmail}>{selector?.Email}</Text>
-            <TouchableOpacity style={styles.editButton}
-              onPress={() => navigation.navigate('EditInfluencerProfileScreen')}>
-              <EditIcon />
-              <Text style={styles.editText}>Edit Profile</Text>
-            </TouchableOpacity>
-          </View>
-          {/* </View> */}
-        </LinearGradient>
-
-        {/* <View style={styles.balanceCard}>
-          <View style={styles.balanceHeader}>
-            <View style={styles.dollarIcon}>
-              <Text style={styles.dollarText}>$</Text>
-            </View>
-            <TouchableOpacity style={styles.viewHistoryButton}>
-              <Text style={styles.viewHistoryText}>View History</Text>
-              <ForwordChev />
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.balanceAmount}>500.000</Text>
-          <Text style={styles.balanceEquivalent}>Equivalent to Rp 500.000</Text>
-        </View> */}
-
-        {/* Menu Items */}
-        {/* <View style={styles.menuContainer}>
-          {menuItems.map((item, index) => (
-            
-            <TouchableOpacity
-              key={index}
-              style={styles.menuItem}
-              onPress={item.onPress}>
-              <View style={styles.menuLeft}>
-                <Text style={styles.menuIcon}>{item.icon}</Text>
-                <Text style={styles.menuTitle}>{item.title}</Text>
-              </View>
-              <Ionicons name='chevron-forward' color={isDarkMode ? 'white' : 'black'} size={20} />
-            </TouchableOpacity>
-            
-          ))}
-        </View> */}
-
-        <View style={styles.menuContainer}>
-  {menuItems.map((item, index) => (
-    loggedInby === 'Influencers' && item?.title === 'Influencer Request' ? null : (
-      <TouchableOpacity
-        key={index}
-        style={styles.menuItem}
-        onPress={item.onPress}>
-        <View style={styles.menuLeft}>
-          <Text style={styles.menuIcon}>{item.icon}</Text>
-          <Text style={styles.menuTitle}>{item.title}</Text>
-        </View>
-        <Ionicons name='chevron-forward' color={isDarkMode ? 'white' : 'black'} size={20} />
-      </TouchableOpacity>
-    )
-  ))}
-</View>
-
-        {/* Log Out Button */}
-        <TouchableOpacity style={styles.logoutButton} onPress={onLogout}>
-          <Text style={styles.logoutIcon}>⟲</Text>
-          <Text style={styles.logoutText}>Log Out</Text>
-        </TouchableOpacity>
-
-        {/* Bottom Indicator */}
-        <View style={styles.bottomIndicator} />
-      </ScrollView>
+  const renderContactItem = (item) => (
+    <View key={item.id} style={styles.contactItem}>
+      <View style={[styles.menuItemIcon, { backgroundColor: `${item.iconColor}20` }]}>
+        <Text style={{ fontSize: 20 }}>{item.icon}</Text>
+      </View>
+      <CustomText style={styles.menuItemText}>
+        {item.title}
+      </CustomText>
     </View>
   )
+
+  const renderMenuItem = (item) => (
+    <>
+      {
+        !item?.isHide &&
+        <TouchableOpacity key={item.id} style={styles.menuItem}
+          onPress={() => item?.navigation ? navigation.navigate(item?.navigation) : item?.title == 'Logout' ? onLogout() : null}
+        >
+          <View style={[styles.menuItemIcon, { backgroundColor: `${item.iconColor}20` }]}>
+            <Text style={{ fontSize: 20 }}>{item.icon}</Text>
+          </View>
+          <CustomText style={styles.menuItemText}>
+            {item.title}
+          </CustomText>
+          {item.hasArrow && (
+            <Text style={styles.arrowIcon}>›</Text>
+          )}
+        </TouchableOpacity>}
+    </>
+  )
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar
+        backgroundColor={App_Primary_color}
+        barStyle="light-content"
+      />
+
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <Text style={styles.backButtonText}>‹</Text>
+        </TouchableOpacity>
+        <CustomText style={styles.headerTitle}>
+          My Profile
+        </CustomText>
+      </View>
+
+      <View style={styles.profileContainer}>
+        <View style={styles.profileImageContainer}>
+          {/* Avatar illustration - you can replace with actual image */}
+          <View style={styles.profileImage}>
+            <Text style={{ fontSize: 50 }}>👨‍💻</Text>
+          </View>
+        </View>
+        <TouchableOpacity
+          style={{
+            // position:'absolute',
+            // bottom:0, 
+            marginVertical: 5
+          }}
+          onPress={()=>navigation.navigate('EditProfile')}
+        >
+          <Feather
+            name='edit'
+            color={darkBlue}
+            size={22}
+
+          />
+        </TouchableOpacity>
+
+        <View style={styles.nameContainer}>
+          <CustomText style={styles.userName}>
+            {selector?.Name}
+          </CustomText>
+          <Verified />
+        </View>
+
+        <CustomText style={styles.userRole}>
+          {selector?.JobRole}
+        </CustomText>
+
+      </View>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Profile Section */}
+
+        {/* Contact Section */}
+        <View style={styles.sectionContainer}>
+          <CustomText style={styles.sectionTitle}>
+            CONTACT
+          </CustomText>
+          {contactItems.map(renderContactItem)}
+        </View>
+
+        {/* Account Section */}
+        <View style={styles.sectionContainer}>
+          <CustomText style={styles.sectionTitle}>
+            ACCOUNT
+          </CustomText>
+          {accountItems.map(renderMenuItem)}
+        </View>
+
+        {/* Settings Section */}
+        <View style={styles.sectionContainer}>
+          <CustomText style={styles.sectionTitle}>
+            SETTINGS
+          </CustomText>
+          {settingsItems.map(renderMenuItem)}
+        </View>
+
+        {/* Bottom padding */}
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </SafeAreaView>
+  )
 }
-
-
 
 export default ProfileScreen

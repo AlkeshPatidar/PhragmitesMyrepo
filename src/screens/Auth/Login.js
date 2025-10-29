@@ -1,697 +1,257 @@
 
 
-// import React, {useEffect, useState} from 'react'
-// import {
-//   ScrollView,
-//   StatusBar,
-//   TouchableOpacity,
-//   View,
-//   StyleSheet,
-// } from 'react-native'
-// import CustomText from '../../components/TextComponent'
-// import color, {App_Primary_color, black, darkMode25, white} from '../../common/Colors/colors'
-// import Row from '../../components/wrapper/row'
-// import {
-//   BackArrow,
-//   BackMsg,
-//   Divider,
-//   EyeIcon,
-//   LoginLogo,
-//   Socials,
-// } from '../../assets/SVGs'
-// import {FONTS_FAMILY} from '../../assets/Fonts'
-// import CustomInputField from '../../components/wrapper/CustomInput'
-// import CustomButton from '../../components/Button'
-// import {
-//   inValidEmail,
-//   inValidNum,
-//   inValidPassword,
-// } from '../../utils/CheckValidation'
-// import {ToastMsg} from '../../utils/helperFunctions'
-// import useLoader from '../../utils/LoaderHook'
-// import urls from '../../config/urls'
-// import {apiPost, getItem, setItem} from '../../utils/Apis'
-// import {useDispatch, useSelector} from 'react-redux'
-// import {setUser} from '../../redux/reducer/user'
-// import { useLoginCheck } from '../../utils/Context'
-// import Ionicons from 'react-native-vector-icons/Ionicons'
-// import AntDesign from 'react-native-vector-icons/AntDesign'
-
-// const Login = ({navigation}) => {
-//     const {isDarkMode} = useSelector(state => state.theme)
-
-//   const [email, setEmail] = useState('')
-//   const [password, setPassword] = useState('')
-//   const [activeTab, setActiveTab] = useState('Influencers')
-//   const {showLoader, hideLoader} = useLoader()
-//   const dispatch = useDispatch()
-//     const {loggedInby, setloggedInby} = useLoginCheck()
 
 
-
-//   const onSubmit = async () => {
-//     const emailError = inValidEmail(email)
-//     if (emailError) {
-//       ToastMsg(emailError)
-//       return
-//     }
-//     const passwordError = inValidPassword(password)
-//     if (passwordError) {
-//       ToastMsg(passwordError)
-//       return
-//     }
-//     try {
-//       const url =
-//         activeTab == 'Influencers' ? urls.InfluencerLogin : urls.brandLogin
-//       showLoader()
-//       const data = {Email: email, Password: password}
-//       const response = await apiPost(url, data)
-//       // console.log('response', response)
-
-//       if (response?.statusCode === 200) {
-//         if (response?.data?.token) {
-//           await setItem('token', response?.data?.token)
-//           const token = await getItem('token')
-//           if (token) {
-//             if (activeTab == 'Influencers') {
-//               dispatch(setUser(JSON.stringify(response?.data?.Influencer)))
-//               navigation.replace('InfluenceTab')
-//             } else {
-//               dispatch(setUser(JSON.stringify(response?.data?.Brand)))
-//               navigation.replace('TabBrand')
-//             }
-//           }
-//         }
-//         ToastMsg(response?.message)
-//         hideLoader()
-//       }
-//     } catch (error) {
-//       hideLoader()
-//       if (error?.message) {
-//         ToastMsg(error?.message)
-//         // response?.message
-//       } else {
-//         ToastMsg('Network Error')
-//       }
-//     }
-//   }
-
-//   useEffect(() => {
-//     role()
-//   }, [activeTab])
-
-//   const role = async () => {
-//     setItem('UserType', activeTab)
-//     if (activeTab=='Influencers') {
-//       setloggedInby('Influencers')
-//     } else {
-//       setloggedInby('Brands')
-//     }
-//   }
-
-//   const renderHeader = () => {
-//     return (
-//       <Row style={styles.headerRow}>
-//         <TouchableOpacity>
-//           <Ionicons name='chevron-back' size={30} color={isDarkMode?white:black}/>
-//         </TouchableOpacity>
-//         <CustomText style={styles.headerText}>Log in</CustomText>
-//       </Row>
-//     )
-//   }
-
-//   const renderTabs = () => {
-//     return (
-//       <Row style={styles.tabsContainer}>
-//         <TouchableOpacity
-//           onPress={() => setActiveTab('Influencers')}
-//           style={[
-//             styles.tabButton,
-//             {
-//               backgroundColor:
-//                 activeTab === 'Influencers' ? App_Primary_color : 'transparent',
-//             },
-//           ]}>
-//           <CustomText
-//             style={[
-//               styles.tabText,
-//               {
-//                 color:
-//                   activeTab === 'Influencers' ? 'white' : App_Primary_color,
-//               },
-//             ]}>
-//             Influencers
-//           </CustomText>
-//         </TouchableOpacity>
-
-//         <TouchableOpacity
-//           onPress={() => setActiveTab('Brands')}
-//           style={[
-//             styles.tabButton,
-//             {
-//               backgroundColor:
-//                 activeTab === 'Brands' ? App_Primary_color : 'transparent',
-//             },
-//           ]}>
-//           <CustomText
-//             style={[
-//               styles.tabText,
-//               {
-//                 color: activeTab === 'Brands' ? 'white' : App_Primary_color,
-//               },
-//             ]}>
-//             Brands
-//           </CustomText>
-//         </TouchableOpacity>
-//       </Row>
-//     )
-//   }
-
-//   const renderLogoAndInputItems = () => {
-//     return (
-//       <View style={styles.logoInputContainer}>
-//         {/* <LoginLogo /> */}
-//         <View style={styles.inputContainer}>
-//           <CustomInputField
-//             placeholder={'Email'}
-//             onChangeText={setEmail}
-//             label={'Email'}
-//           />
-
-//           <CustomInputField
-//             placeholder={'Password'}
-//             icon={<AntDesign name={'eye'} color={isDarkMode?white:black } size={20}/>}
-//             onChangeText={setPassword}
-//             secureTextEntry={true}
-//             label={'Password'}
-//             // keyboardType={'phone-pad'}
-//             isPassword
-//           />
-//           <TouchableOpacity
-//           onPress={()=>navigation.navigate('ForgotPassword')}
-//           >
-//           <CustomText style={styles.forgotPasswordText}>
-//             Forgot your password ?
-//           </CustomText>
-            
-//           </TouchableOpacity>
-//         </View>
-//       </View>
-//     )
-//   }
-
-//   const renderWhiteBgItmes = () => {
-//     return (
-//       <ScrollView style={styles.scrollViewContainer}>
-//         {renderLogoAndInputItems()}
-//         {renderButton()}
-//       </ScrollView>
-//     )
-//   }
-
-//   const renderButton = () => {
-//     return (
-//       <View style={styles.buttonContainer}>
-//         <CustomButton
-//           style={styles.loginButton}
-//           title={'Log in'}
-//           //  navigation.navigate('Tab')
-//           onPress={onSubmit}
-//           // onPress={() => navigation.navigate('Otpscreen')}
-//         />
-//         <Divider style={styles.divider} />
-//         <Socials style={styles.socials} />
-//         <Row style={styles.signUpRow}>
-//           <CustomText style={styles.signUpText}>
-//             Don't have an account?{' '}
-//           </CustomText>
-//           <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-//             <CustomText style={styles.signUpLink}>Sign Up </CustomText>
-//           </TouchableOpacity>
-//         </Row>
-//       </View>
-//     )
-//   }
-
-
-//   const styles = StyleSheet.create({
-//   container: {
-//     backgroundColor:isDarkMode?darkMode25: 'white',
-//     flex: 1,
-//   },
-//   headerRow: {
-//     marginTop: 50,
-//     marginHorizontal: 20,
-//     gap: 95,
-//   },
-//   headerText: {
-//     color: isDarkMode?white:'black',
-//     fontFamily: FONTS_FAMILY.Poppins_Medium,
-//     fontSize: 20,
-//   },
-//   tabsContainer: {
-//     marginHorizontal: 20,
-//     marginTop: 20,
-//     gap: 10,
-//     alignItems: 'center',
-//     backgroundColor: '#D43C3114',
-//     justifyContent: 'center',
-//     padding: 5,
-//     borderRadius: 12,
-//     alignSelf: 'center',
-//   },
-//   tabButton: {
-//     paddingHorizontal: 40,
-//     paddingVertical: 8,
-//     borderRadius: 10,
-//     borderWidth: 1,
-//     borderColor: App_Primary_color,
-//   },
-//   tabText: {
-//     fontFamily: FONTS_FAMILY.Poppins_Medium,
-//     fontSize: 14,
-//   },
-//   logoInputContainer: {
-//     alignItems: 'center',
-//     marginTop: 0,
-//     gap: 20,
-//   },
-//   inputContainer: {
-//     gap: 25,
-//   },
-//   forgotPasswordText: {
-//     alignSelf: 'flex-end',
-//     color: 'rgba(202, 202, 202, 1)',
-//     fontFamily: FONTS_FAMILY.Poppins_Medium,
-//   },
-//   scrollViewContainer: {
-//     flex: 1,
-//     backgroundColor:isDarkMode? darkMode25: 'white',
-//     marginTop: 30,
-//     borderTopLeftRadius: 30,
-//     borderTopRightRadius: 30,
-//     paddingHorizontal: 20,
-//     paddingVertical: 20,
-//   },
-//   buttonContainer: {
-//     alignItems: 'center',
-//   },
-//   loginButton: {
-//     marginTop: 40,
-//   },
-//   divider: {
-//     marginVertical: 30,
-//   },
-//   socials: {
-//     marginVertical: 30,
-//   },
-//   signUpRow: {
-//     gap: 10,
-//     marginTop: 20,
-//   },
-//   signUpText: {
-//     fontSize: 12,
-//     color:isDarkMode?white:'black',
-//     fontFamily: FONTS_FAMILY.Poppins_Medium,
-//   },
-//   signUpLink: {
-//     fontSize: 12,
-//     fontFamily: FONTS_FAMILY.Poppins_Medium,
-//     color: App_Primary_color,
-//   },
-//   bottomIndicator: {
-//     height: 5,
-//     width: 134,
-//     backgroundColor: 'rgba(202, 202, 202, 1)',
-//     alignSelf: 'center',
-//     position: 'absolute',
-//     bottom: 8,
-//     borderRadius: 8,
-//   },
-// })
-//   return (
-//     <View style={styles.container}>
-//       <StatusBar
-//         translucent={true}
-//         backgroundColor='transparent'
-//         barStyle={isDarkMode? white:'dark-content'}
-//       />
-//       {renderHeader()}
-//       {renderTabs()}
-
-//       {renderWhiteBgItmes()}
-
-//     </View>
-//   )
-// }
-
-
-
-// export default Login
-import React, {useEffect, useState} from 'react'
+import React, { useEffect, useState } from 'react'
 import {
-  ScrollView,
-  StatusBar,
-  TouchableOpacity,
   View,
+  Text,
   StyleSheet,
+  TouchableOpacity,
+  Image,
+  Dimensions,
+  StatusBar,
+  ImageBackground,
 } from 'react-native'
-import LinearGradient from 'react-native-linear-gradient'
+import IMG from '../../assets/Images'
+import { App_Primary_color, dark33, darkBlue, darkMode25, white } from '../../common/Colors/colors'
+import { useDispatch, useSelector } from 'react-redux'
+import { CartOnboarding, CheckedCheckBox, EmailIcon, EyeIcon } from '../../assets/SVGs'
 import CustomText from '../../components/TextComponent'
-import color, {App_Primary_color, black, darkMode25, white} from '../../common/Colors/colors'
-import Row from '../../components/wrapper/row'
-import {
-  BackArrow,
-  BackMsg,
-  Divider,
-  EyeIcon,
-  LoginLogo,
-  Socials,
-} from '../../assets/SVGs'
-import {FONTS_FAMILY} from '../../assets/Fonts'
-import CustomInputField from '../../components/wrapper/CustomInput'
+import { FONTS_FAMILY } from '../../assets/Fonts'
+import SpaceBetweenRow from '../../components/wrapper/spacebetween'
 import CustomButton from '../../components/Button'
-import {
-  inValidEmail,
-  inValidNum,
-  inValidPassword,
-} from '../../utils/CheckValidation'
-import {ToastMsg} from '../../utils/helperFunctions'
-import useLoader from '../../utils/LoaderHook'
-import urls from '../../config/urls'
-import {apiPost, getItem, setItem} from '../../utils/Apis'
-import {useDispatch, useSelector} from 'react-redux'
-import {setUser} from '../../redux/reducer/user'
+import CustomInputField from '../../components/wrapper/CustomInput'
+import Row from '../../components/wrapper/row'
 import { useLoginCheck } from '../../utils/Context'
-import Ionicons from 'react-native-vector-icons/Ionicons'
-import AntDesign from 'react-native-vector-icons/AntDesign'
+import { inValidEmail, inValidPassword } from '../../utils/CheckValidation'
+import { ToastMsg } from '../../utils/helperFunctions'
+import urls from '../../config/urls'
+import { apiPost, getItem, setItem } from '../../utils/Apis'
+import { setUser } from '../../redux/reducer/user'
+import useLoader from '../../utils/LoaderHook'
 
-const Login = ({navigation}) => {
-  const {isDarkMode} = useSelector(state => state.theme)
+const { width } = Dimensions.get('window')
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [activeTab, setActiveTab] = useState('Influencers')
-  const {showLoader, hideLoader} = useLoader()
+const Login = ({ navigation }) => {
+  const { isDarkMode } = useSelector(state => state.theme)
+  const [currentSlide, setCurrentSlide] = useState(0)
+  const [userSelected, setUserSelected] = useState('Employee')
+  const { loggedInby, setloggedInby } = useLoginCheck()
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const { showLoader, hideLoader } = useLoader()
+  // Onboarding data
+
   const dispatch = useDispatch()
-  const {loggedInby, setloggedInby} = useLoginCheck()
+
+useEffect(() => {
+  const updateUserType = async () => {
+    await setloggedInby(userSelected);
+    await setItem('UserType', userSelected);
+  };
+
+  updateUserType();
+}, [userSelected]);
+
 
   const onSubmit = async () => {
-    const emailError = inValidEmail(email)
+
+    const emailError = inValidEmail(email);
     if (emailError) {
-      ToastMsg(emailError)
-      return
+      ToastMsg(emailError);
+      return;
     }
-    const passwordError = inValidPassword(password)
+    const passwordError = inValidPassword(password);
     if (passwordError) {
-      ToastMsg(passwordError)
-      return
+      ToastMsg(passwordError);
+      return;
     }
     try {
-      const url =
-        activeTab == 'Influencers' ? urls.InfluencerLogin : urls.brandLogin
-      showLoader()
-      const data = {Email: email, Password: password}
-      const response = await apiPost(url, data)
+      showLoader();
+      const data = { Email: email, Password: password };
+      const Url = userSelected == 'Employee' ? urls?.employeeLogin : urls?.managerLogin
+      const response = await apiPost(Url, data);
+      console.log('response Of Login', response);
 
       if (response?.statusCode === 200) {
         if (response?.data?.token) {
-          await setItem('token', response?.data?.token)
-          const token = await getItem('token')
+          await setItem('token', response?.data?.token);
+          const token = await getItem('token');
           if (token) {
-            if (activeTab == 'Influencers') {
-              dispatch(setUser(JSON.stringify(response?.data?.Influencer)))
-              navigation.replace('InfluenceTab')
+            dispatch(setUser(JSON.stringify(response?.data?.data)));
+            if (userSelected == 'Employee') {
+              navigation.replace('EmployeeTab');
+
             } else {
-              dispatch(setUser(JSON.stringify(response?.data?.Brand)))
-              navigation.replace('TabBrand')
+              navigation.replace('TabNavigationManager');
+
             }
           }
         }
-        ToastMsg(response?.message)
-        hideLoader()
+        ToastMsg(response?.message);
+        hideLoader();
       }
     } catch (error) {
-      hideLoader()
+      hideLoader();
       if (error?.message) {
-        ToastMsg(error?.message)
+        ToastMsg(error?.message);
+        console.log('++++++++++++==', error);
       } else {
-        ToastMsg('Network Error')
+        ToastMsg('Network Error');
       }
     }
-  }
 
-  useEffect(() => {
-    role()
-  }, [activeTab])
+  };
 
-  const role = async () => {
-    setItem('UserType', activeTab)
-    if (activeTab=='Influencers') {
-      setloggedInby('Influencers')
-    } else {
-      setloggedInby('Brands')
-    }
-  }
 
-  const renderHeader = () => {
-    return (
-      <Row style={styles.headerRow}>
-        <TouchableOpacity>
-          <Ionicons name='chevron-back' size={30} color={isDarkMode?white:black}/>
-        </TouchableOpacity>
-        <CustomText style={styles.headerText}>Log in</CustomText>
-      </Row>
-    )
-  }
 
-  const renderTabs = () => {
-    return (
-      <Row style={styles.tabsContainer}>
-        <TouchableOpacity
-          onPress={() => setActiveTab('Influencers')}
-          style={[styles.tabButton]}>
-          {activeTab === 'Influencers' ? (
-            <LinearGradient
-              colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 1}}
-              style={styles.gradientButton}>
-              <CustomText style={[styles.tabText, {color: 'white'}]}>
-                Influencers
-              </CustomText>
-            </LinearGradient>
-          ) : (
-            <View style={styles.transparentButton}>
-              <CustomText style={[styles.tabText, {color: App_Primary_color}]}>
-                Influencers
-              </CustomText>
-            </View>
-          )}
-        </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={() => setActiveTab('Brands')}
-          style={[styles.tabButton]}>
-          {activeTab === 'Brands' ? (
-            <LinearGradient
-              colors={['#d4a5ae', '#b76e79', '#9d5c66', '#b76e79', '#c99aa3']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 1}}
-              style={styles.gradientButton}>
-              <CustomText style={[styles.tabText, {color: 'white'}]}>
-                Brands
-              </CustomText>
-            </LinearGradient>
-          ) : (
-            <View style={styles.transparentButton}>
-              <CustomText style={[styles.tabText, {color: App_Primary_color}]}>
-                Brands
-              </CustomText>
-            </View>
-          )}
-        </TouchableOpacity>
-      </Row>
-    )
-  }
-
-  const renderLogoAndInputItems = () => {
-    return (
-      <View style={styles.logoInputContainer}>
-        <View style={styles.inputContainer}>
-          <CustomInputField
-            placeholder={'Email'}
-            onChangeText={setEmail}
-            label={'Email'}
-          />
-
-          <CustomInputField
-            placeholder={'Password'}
-            icon={<AntDesign name={'eye'} color={isDarkMode?white:black } size={20}/>}
-            onChangeText={setPassword}
-            secureTextEntry={true}
-            label={'Password'}
-            isPassword
-          />
-          <TouchableOpacity
-            onPress={()=>navigation.navigate('ForgotPassword')}>
-            <CustomText style={styles.forgotPasswordText}>
-              Forgot your password ?
-            </CustomText>
-          </TouchableOpacity>
-        </View>
-      </View>
-    )
-  }
-
-  const renderWhiteBgItmes = () => {
-    return (
-      <ScrollView style={styles.scrollViewContainer}>
-        {renderLogoAndInputItems()}
-        {renderButton()}
-      </ScrollView>
-    )
-  }
-
-  const renderButton = () => {
-    return (
-      <View style={styles.buttonContainer}>
-        <CustomButton
-          style={styles.loginButton}
-          title={'Log in'}
-          onPress={onSubmit}
-        />
-        <Divider style={styles.divider} />
-        <Socials style={styles.socials} />
-        <Row style={styles.signUpRow}>
-          <CustomText style={styles.signUpText}>
-            Don't have an account?{' '}
-          </CustomText>
-          <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-            <CustomText style={styles.signUpLink}>Sign Up </CustomText>
-          </TouchableOpacity>
-        </Row>
-      </View>
-    )
-  }
 
   const styles = StyleSheet.create({
     container: {
-      backgroundColor:isDarkMode?darkMode25: 'white',
       flex: 1,
+      backgroundColor: '#fff',
+      alignItems: 'center'
     },
-    headerRow: {
-      marginTop: 50,
-      marginHorizontal: 20,
-      gap: 95,
-    },
-    headerText: {
-      color: isDarkMode?white:'black',
-      fontFamily: FONTS_FAMILY.Poppins_Medium,
-      fontSize: 20,
-    },
-    tabsContainer: {
-      marginHorizontal: 20,
-      marginTop: 20,
-      gap: 10,
-      alignItems: 'center',
-      backgroundColor: '#D43C3114',
-      justifyContent: 'center',
-      padding: 5,
-      borderRadius: 12,
-      alignSelf: 'center',
-    },
-    tabButton: {
-      borderRadius: 10,
-      overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: App_Primary_color,
-    },
-    gradientButton: {
-      paddingHorizontal: 40,
-      paddingVertical: 8,
-      borderRadius: 10,
-    },
-    transparentButton: {
-      paddingHorizontal: 40,
-      paddingVertical: 8,
-      borderRadius: 10,
-      backgroundColor: 'transparent',
-    },
-    tabText: {
-      fontFamily: FONTS_FAMILY.Poppins_Medium,
-      fontSize: 14,
-    },
-    logoInputContainer: {
-      alignItems: 'center',
-      marginTop: 0,
-      gap: 20,
-    },
-    inputContainer: {
-      gap: 25,
-    },
-    forgotPasswordText: {
-      alignSelf: 'flex-end',
-      color: 'rgba(202, 202, 202, 1)',
-      fontFamily: FONTS_FAMILY.Poppins_Medium,
-    },
-    scrollViewContainer: {
-      flex: 1,
-      backgroundColor:isDarkMode? darkMode25: 'white',
-      marginTop: 30,
+    BottomSlide: {
+      backgroundColor: isDarkMode ? darkMode25 : white,
+      height: 470,
+      width: '100%',
+      position: 'absolute',
+      bottom: 0,
       borderTopLeftRadius: 30,
       borderTopRightRadius: 30,
-      paddingHorizontal: 20,
-      paddingVertical: 20,
+      elevation: 5,
+      padding: 20,
+      alignItems: 'center'
     },
-    buttonContainer: {
-      alignItems: 'center',
-    },
-    loginButton: {
-      marginTop: 40,
-    },
-    divider: {
-      marginVertical: 30,
-    },
-    socials: {
-      marginVertical: 30,
-    },
-    signUpRow: {
-      gap: 10,
-      marginTop: 20,
-    },
-    signUpText: {
-      fontSize: 12,
-      color:isDarkMode?white:'black',
+    loginText: {
       fontFamily: FONTS_FAMILY.Poppins_Medium,
+      fontSize: 20
     },
-    signUpLink: {
-      fontSize: 12,
+    loginSubtext: {
       fontFamily: FONTS_FAMILY.Poppins_Medium,
-      color: App_Primary_color,
-    },
-    bottomIndicator: {
-      height: 5,
-      width: 134,
-      backgroundColor: 'rgba(202, 202, 202, 1)',
-      alignSelf: 'center',
-      position: 'absolute',
-      bottom: 8,
-      borderRadius: 8,
-    },
+      fontSize: 14,
+      color: isDarkMode ? white : dark33
+    }
   })
 
   return (
-    <View style={styles.container}>
-      <StatusBar
-        translucent={true}
-        backgroundColor='transparent'
-        barStyle={isDarkMode? white:'dark-content'}
-      />
-      {renderHeader()}
-      {renderTabs()}
-      {renderWhiteBgItmes()}
-    </View>
+    <ImageBackground source={IMG.Onboarding} style={styles.container}>
+      <StatusBar backgroundColor={App_Primary_color} barStyle='light-content' />
+      <View style={styles.BottomSlide}>
+        <CustomText style={styles?.loginText}>Login In</CustomText>
+        <CustomText style={styles?.loginSubtext}>Sign in to my account</CustomText>
+        <SpaceBetweenRow style={{ gap: 10, marginTop: 20 }}>
+          <CustomButton
+            style={{
+              width: 150,
+              backgroundColor: userSelected == 'Employee' ? darkBlue : 'white',
+              borderColor: darkBlue,
+              borderWidth: 1,
+              borderColor: darkBlue,
+              height: 32
+
+
+            }}
+            title={'Employee'}
+            onPress={() => {
+              setUserSelected('Employee')
+              setloggedInby('Employee')
+              setItem('UserType', 'Employee')
+
+
+            }
+
+
+            }
+            txtColor={{ color: userSelected == 'Employee' ? white : darkBlue }}
+          />
+          <CustomButton
+            style={{
+
+              width: 150,
+              backgroundColor: userSelected == 'Manager' ? darkBlue : 'white',
+              borderWidth: 1,
+              borderColor: darkBlue,
+              height: 32
+            }}
+            title={'Manager'}
+            onPress={() => {
+              setUserSelected('Manager')
+              setloggedInby('Manager')
+              setItem('UserType', 'Manager')
+            }
+
+            }
+            txtColor={{ color: userSelected == 'Manager' ? white : darkBlue }}
+          />
+        </SpaceBetweenRow>
+        <View style={{
+          marginTop: 30,
+          width: '100%'
+        }}>
+          <CustomInputField
+            label={'Email'}
+            icon={<EmailIcon />}
+            placeholder={'My Email'}
+            onChangeText={setEmail}
+
+          />
+          <CustomInputField
+            label={'Password'}
+            icon={<EyeIcon />}
+            placeholder={'My Password'}
+            secureTextEntry={true}
+            isPassword={true}
+            onChangeText={setPassword}
+
+
+          />
+          <SpaceBetweenRow>
+            {/* <CustomText></CustomText> */}
+            {/* <Row style={{ gap: 10 }}>
+              <CheckedCheckBox />
+              <CustomText style={{
+                fontSize: 14,
+                fontFamily: FONTS_FAMILY.Poppins_Regular
+              }}>Remember Me</CustomText>
+            </Row> */}
+            {/* <TouchableOpacity>
+              <CustomText style={{
+                fontSize: 14,
+                fontFamily: FONTS_FAMILY.Poppins_Regular,
+                color: darkBlue
+              }}>Forgot Password</CustomText>
+            </TouchableOpacity> */}
+          </SpaceBetweenRow>
+          <CustomButton
+            title={'Log In'}
+            style={{ marginTop: 20 }}
+            // onPress={() => {
+            //   userSelected == 'Employee' ?
+            //     navigation.navigate('EmployeeTab') :
+            //     navigation?.navigate('TabNavigationManager')
+            // }}
+            onPress={onSubmit}
+          />
+        </View>
+        {/* <TouchableOpacity>
+          <CustomText style={{
+            fontSize: 12,
+            fontFamily: FONTS_FAMILY.Poppins_Regular,
+            color: darkBlue,
+            marginTop: 10
+          }}><CustomText style={{
+            fontSize: 12,
+            fontFamily: FONTS_FAMILY.Poppins_Regular,
+            // color: black,
+            marginTop: 10
+          }}>Don’t have an account?</CustomText> Forgot Password</CustomText>
+        </TouchableOpacity> */}
+      </View>
+    </ImageBackground>
   )
 }
 

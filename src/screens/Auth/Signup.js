@@ -112,165 +112,77 @@ const SignUp = ({navigation}) => {
   }
 
   // Validation function
-  // const validateForm = () => {
-  //   const {firstName, lastName, email, number, password, dateOfBirth} = formData
+  const validateForm = () => {
+    const {firstName, lastName, email, number, password, dateOfBirth} = formData
 
-  //   if (!firstName.trim()) {
-  //     ToastMsg('Please enter first name')
-  //     return false
-  //   }
-  //   if (!lastName.trim()) {
-  //     ToastMsg('Please enter last name')
-  //     return false
-  //   }
-  //   if (!email.trim()) {
-  //     ToastMsg('Please enter email')
-  //     return false
-  //   }
-  //   if (!number.trim()) {
-  //     ToastMsg('Please enter phone number')
-  //     return false
-  //   }
-  //   if (!password.trim()) {
-  //     ToastMsg('Please enter password')
-  //     return false
-  //   }
-  //   if (!dateOfBirth.trim()) {
-  //     ToastMsg('Please enter date of birth')
-  //     return false
-  //   }
-
-  //   // Influencer specific validation
-  //   if (activeTab === 'Influencers') {
-  //     const {address, postalCode, audienceSize, nicheInput} = formData
-  //     if (!address.trim()) {
-  //       ToastMsg('Please enter address')
-  //       return false
-  //     }
-  //     if (!postalCode.trim()) {
-  //       ToastMsg('Please enter postal code')
-  //       return false
-  //     }
-  //     if (!audienceSize.trim()) {
-  //       ToastMsg('Please enter audience size')
-  //       return false
-  //     }
-  //     if (!nicheInput.trim()) {
-  //       ToastMsg('Please enter niche')
-  //       return false
-  //     }
-  //   }
-
-  //   // Brand specific validation
-  //   if (activeTab === 'Brands') {
-  //     const {brandName, upcomingCampaigns} = formData
-  //     if (!brandName.trim()) {
-  //       ToastMsg('Please enter brand name')
-  //       return false
-  //     }
-  //     if (!upcomingCampaigns.trim()) {
-  //       ToastMsg('Please enter upcoming campaigns')
-  //       return false
-  //     }
-  //   }
-
-  //   // Add email validation
-  //   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  //   if (!emailRegex.test(email)) {
-  //     ToastMsg('Please enter valid email')
-  //     return false
-  //   }
-
-  //   return true
-  // }
-
-  // Validation function
-const validateForm = () => {
-  const {firstName, lastName, email, number, password, dateOfBirth} = formData
-
-  if (!firstName.trim()) {
-    ToastMsg('Please enter first name')
-    return false
-  }
-  if (!lastName.trim()) {
-    ToastMsg('Please enter last name')
-    return false
-  }
-  if (!email.trim()) {
-    ToastMsg('Please enter email')
-    return false
-  }
-  if (!number.trim()) {
-    ToastMsg('Please enter phone number')
-    return false
-  }
-  if (!password.trim()) {
-    ToastMsg('Please enter password')
-    return false
-  }
-  if (!dateOfBirth.trim()) {
-    ToastMsg('Please enter date of birth')
-    return false
-  }
-
-  // Age validation - minimum 18 years
-  const today = new Date()
-  const birthDate = new Date(dateOfBirth)
-  let age = today.getFullYear() - birthDate.getFullYear()
-  const monthDiff = today.getMonth() - birthDate.getMonth()
-  
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-    age--
-  }
-  
-  if (age < 18) {
-    ToastMsg('You must be at least 18 years old to register')
-    return false
-  }
-
-  // Influencer specific validation
-  if (activeTab === 'Influencers') {
-    const {address, postalCode, audienceSize, nicheInput} = formData
-    if (!address.trim()) {
-      ToastMsg('Please enter address')
+    if (!firstName.trim()) {
+      ToastMsg('Please enter first name')
       return false
     }
-    if (!postalCode.trim()) {
-      ToastMsg('Please enter postal code')
+    if (!lastName.trim()) {
+      ToastMsg('Please enter last name')
       return false
     }
-    if (!audienceSize.trim()) {
-      ToastMsg('Please enter audience size')
+    if (!email.trim()) {
+      ToastMsg('Please enter email')
       return false
     }
-    if (!nicheInput.trim()) {
-      ToastMsg('Please enter niche')
+    if (!number.trim()) {
+      ToastMsg('Please enter phone number')
       return false
     }
-  }
+    if (!password.trim()) {
+      ToastMsg('Please enter password')
+      return false
+    }
+    if (!dateOfBirth.trim()) {
+      ToastMsg('Please enter date of birth')
+      return false
+    }
 
-  // Brand specific validation
-  if (activeTab === 'Brands') {
-    const {brandName, upcomingCampaigns} = formData
-    if (!brandName.trim()) {
-      ToastMsg('Please enter brand name')
+    // Influencer specific validation
+    if (activeTab === 'Influencers') {
+      const {address, postalCode, audienceSize, nicheInput} = formData
+      if (!address.trim()) {
+        ToastMsg('Please enter address')
+        return false
+      }
+      if (!postalCode.trim()) {
+        ToastMsg('Please enter postal code')
+        return false
+      }
+      if (!audienceSize.trim()) {
+        ToastMsg('Please enter audience size')
+        return false
+      }
+      if (!nicheInput.trim()) {
+        ToastMsg('Please enter niche')
+        return false
+      }
+    }
+
+    // Brand specific validation
+    if (activeTab === 'Brands') {
+      const {brandName, upcomingCampaigns} = formData
+      if (!brandName.trim()) {
+        ToastMsg('Please enter brand name')
+        return false
+      }
+      if (!upcomingCampaigns.trim()) {
+        ToastMsg('Please enter upcoming campaigns')
+        return false
+      }
+    }
+
+    // Add email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      ToastMsg('Please enter valid email')
       return false
     }
-    if (!upcomingCampaigns.trim()) {
-      ToastMsg('Please enter upcoming campaigns')
-      return false
-    }
-  }
 
-  // Add email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  if (!emailRegex.test(email)) {
-    ToastMsg('Please enter valid email')
-    return false
+    return true
   }
-
-  return true
-}
 
   const onSubmit = async () => {
     if (!validateForm()) {

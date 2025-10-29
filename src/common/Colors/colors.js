@@ -1,9 +1,12 @@
 const color={
     // App_Primary_color:'#D43C31',
-    App_Primary_color:'#b76e79',
-    // App_Primary_color:'#DEA193',
+    App_Primary_color:'#F79B31',
+    darkBlue:'#09648C',
     darkOfPrimary:'#8f565f',
     darkMode25:'#252525',
+    dark33:'#333',
+    dark55:'#555',
+    
     black:"#000",
 
     white:"#fff",
@@ -12,7 +15,7 @@ const color={
     light_grey:'#BABABA',
     font_gray:'#ABABAB',
     light_gray1:'#C4C4C4',
-    red:'#EF4136',
+    red:'#F95555',
     gray:'rgba(107, 114, 128, 1)'
   };
   
